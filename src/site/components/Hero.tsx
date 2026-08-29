@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import PrefetchLink from './PrefetchLink'
 import Aurora from '@/components/Aurora'
 import BlurText from '@/components/BlurText'
 import CountUp from '@/components/CountUp'
@@ -64,17 +64,17 @@ export default function Hero() {
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/text">
+          <PrefetchLink to="/text">
             <StarBorder as="button" className="px-1 py-1" color="#7c5cff" speed="5s">
               <span className="px-5 font-mono text-sm font-medium">浏览组件</span>
             </StarBorder>
-          </Link>
-          <Link
+          </PrefetchLink>
+          <PrefetchLink
             to="/install"
             className="rounded-full border border-mist-100/15 bg-ink-950/50 px-6 py-2.5 font-mono text-sm text-mist-100 backdrop-blur-sm transition-colors hover:border-mist-100/35 hover:text-mist-50"
           >
             安装使用
-          </Link>
+          </PrefetchLink>
         </div>
 
         <dl className="mt-14 grid w-full max-w-2xl grid-cols-3 gap-3 sm:gap-4">

@@ -229,11 +229,11 @@
     0 20px 55px -32px color-mix(in oklab, var(--color-brand-primary) 60%, transparent);
 }
 
-/* 子页面进场：轻微上浮淡入，让路由切换不至于生硬 */
+/* 子页面过场：旧页上移淡出，新页下方淡入，中间不留空白感 */
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -241,6 +241,30 @@
   }
 }
 
-@utility page-enter {
-  animation: page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes page-leave {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* 只动 opacity 与 transform，走合成层，不掉帧；
+   结束后 transform 归为 none，不会给内部 fixed 元素留下包含块 */
+.page-swap[data-phase='enter'] {
+  animation: page-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * 退场：终态直接写在规则里，动画只负责「从常态过渡到终态」。
+ * 不能靠 animation-fill-mode 保持 —— Chrome 会在动画结束后丢掉填充值，
+ * 旧页面会在等待新页 chunk 的这段时间里突然闪回不透明。
+ */
+.page-swap[data-phase='leave'] {
+  opacity: 0;
+  transform: translateY(-10px);
+  animation: page-leave 0.16s cubic-bezier(0.4, 0, 1, 1);
 }

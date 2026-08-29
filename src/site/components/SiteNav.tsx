@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Github, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { prefetchRoute } from '../lib/routes'
 import Logo from './Logo'
 
 const NAV_ITEMS = [
@@ -20,6 +21,14 @@ export default function SiteNav() {
   const [progress, setProgress] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const navRef = useRef<HTMLElement>(null)
+  const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const [pill, setPill] = useState({ x: 0, width: 0, ready: false, animate: false })
+
+  /** 指针一进入就先把目标页 chunk 取回来，点击时基本已经就绪 */
+  const warm = (to: string) => {
+    void prefetchRoute(to)
+  }
 
   // 滚动状态与阅读进度：用 rAF 节流，避免滚动时高频 setState
   useEffect(() => {
@@ -51,6 +60,35 @@ export default function SiteNav() {
   useEffect(() => {
     setMenuOpen(false)
   }, [pathname])
+
+  // 测量当前导航项的位置，让高亮块滑动到它下面
+  useLayoutEffect(() => {
+    const measure = () => {
+      const nav = navRef.current
+      const active = itemRefs.current[pathname]
+      if (!nav || !active) {
+        setPill((prev) => ({ ...prev, ready: false }))
+        return
+      }
+      const navRect = nav.getBoundingClientRect()
+      const rect = active.getBoundingClientRect()
+      // 首次定位不带过渡，之后每次移动才animate
+      setPill((prev) => ({ x: rect.left - navRect.left, width: rect.width, ready: true, animate: prev.ready }))
+    }
+
+    measure()
+    window.addEventListener('resize', measure)
+    // 字体加载完成后字宽会变，再量一次避免高亮块错位
+    document.fonts?.ready.then(measure).catch(() => {})
+    return () => window.removeEventListener('resize', measure)
+  }, [pathname])
+
+  // 首次定位已画到屏上，下一帧起才允许过渡，否则高亮块会从左上角「长」出来
+  useEffect(() => {
+    if (!pill.ready || pill.animate) return
+    const id = requestAnimationFrame(() => setPill((prev) => ({ ...prev, animate: true })))
+    return () => cancelAnimationFrame(id)
+  }, [pill.ready, pill.animate])
 
   // 抽屉打开时锁定页面滚动，并支持 Esc 关闭
   useEffect(() => {
@@ -92,12 +130,31 @@ export default function SiteNav() {
           <Logo size={28} />
         </NavLink>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav ref={navRef} className="relative hidden items-center gap-1 md:flex">
+          {/* 单个高亮块在导航项之间滑动，比逐个显隐更连贯 */}
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute top-0 left-0 h-full rounded-lg bg-gradient-to-r from-brand-violet/25 to-brand-cyan/15 ring-1 ring-inset ring-white/10',
+              pill.animate &&
+                'transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+            )}
+            style={{
+              transform: `translateX(${pill.x}px)`,
+              width: pill.width,
+              opacity: pill.ready ? 1 : 0,
+            }}
+          />
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
+              ref={(node) => {
+                itemRefs.current[item.to] = node
+              }}
+              onPointerEnter={() => warm(item.to)}
+              onFocus={() => warm(item.to)}
               className={({ isActive }) =>
                 cn(
                   'group relative rounded-lg px-3 py-1.5 text-[13px] transition-colors duration-200',
@@ -107,14 +164,9 @@ export default function SiteNav() {
             >
               {({ isActive }) => (
                 <>
-                  <span
-                    className={cn(
-                      'absolute inset-0 rounded-lg bg-gradient-to-r from-brand-violet/25 to-brand-cyan/15 ring-1 ring-inset transition-opacity duration-200',
-                      isActive
-                        ? 'opacity-100 ring-white/10'
-                        : 'opacity-0 ring-transparent group-hover:opacity-70',
-                    )}
-                  />
+                  {!isActive && (
+                    <span className="absolute inset-0 rounded-lg bg-gradient-to-r from-brand-violet/25 to-brand-cyan/15 opacity-0 transition-opacity duration-200 group-hover:opacity-70" />
+                  )}
                   <span className="relative">{item.label}</span>
                 </>
               )}
@@ -160,6 +212,7 @@ export default function SiteNav() {
               to={item.to}
               end={item.to === '/'}
               onClick={() => setMenuOpen(false)}
+              onPointerEnter={() => warm(item.to)}
               style={{ transitionDelay: menuOpen ? `${index * 35}ms` : '0ms' }}
               className={({ isActive }) =>
                 cn(

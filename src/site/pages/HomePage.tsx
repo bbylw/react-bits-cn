@@ -1,5 +1,4 @@
 import { Bell, Home, Mail, Search, Settings, Sparkles, User } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import AnimatedContent from '@/components/AnimatedContent'
 import Counter from '@/components/Counter'
 import DecryptedText from '@/components/DecryptedText'
@@ -8,6 +7,7 @@ import LogoLoop from '@/components/LogoLoop'
 import Magnet from '@/components/Magnet'
 import SpotlightCard from '@/components/SpotlightCard'
 import Hero from '../components/Hero'
+import PrefetchLink from '../components/PrefetchLink'
 import Showcase from '../components/Showcase'
 
 const FEATURES = [
@@ -161,12 +161,12 @@ export default function HomePage() {
                 从四个分类里各挑了几个代表，鼠标可以直接交互。点「查看源码」能看到组件的完整实现。
               </p>
             </div>
-            <Link
+            <PrefetchLink
               to="/components"
               className="rounded-full border border-mist-100/15 px-4 py-2 font-mono text-[13px] text-mist-100 transition-colors hover:border-brand-violet/50 hover:text-mist-50"
             >
               查看全部组件 →
-            </Link>
+            </PrefetchLink>
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -242,7 +242,7 @@ export default function HomePage() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {CATEGORIES.map((category) => (
-              <Link
+              <PrefetchLink
                 key={category.to}
                 to={category.to}
                 className="group relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900/60 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-violet/50"
@@ -262,7 +262,7 @@ export default function HomePage() {
                     <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </span>
                 </div>
-              </Link>
+              </PrefetchLink>
             ))}
           </div>
         </div>
@@ -282,18 +282,18 @@ export default function HomePage() {
               把 react-bits 注册为 registry，之后一条命令就能把任意组件拉进你的项目。
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link
+              <PrefetchLink
                 to="/install"
                 className="rounded-full bg-brand-violet px-6 py-2.5 font-mono text-sm font-medium text-ink-950 transition-opacity hover:opacity-90"
               >
                 完整安装指南
-              </Link>
-              <Link
+              </PrefetchLink>
+              <PrefetchLink
                 to="/backgrounds"
                 className="rounded-full border border-mist-100/15 px-6 py-2.5 font-mono text-sm text-mist-100 transition-colors hover:border-mist-100/35"
               >
                 先看背景特效
-              </Link>
+              </PrefetchLink>
             </div>
           </div>
         </div>

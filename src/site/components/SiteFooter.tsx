@@ -1,6 +1,6 @@
 import { ArrowUp } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import Logo from './Logo'
+import PrefetchLink from './PrefetchLink'
 
 const CATEGORIES = [
   { label: '文本动画', to: '/text' },
@@ -41,13 +41,13 @@ export default function SiteFooter() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-4">
             <span className="text-[13px] font-medium text-mist-200 md:w-9 md:shrink-0">浏览</span>
             {CATEGORIES.map((item) => (
-              <Link
+              <PrefetchLink
                 key={item.to}
                 to={item.to}
                 className="text-[13px] text-mist-400 transition-colors hover:text-mist-50 md:flex-1"
               >
                 {item.label}
-              </Link>
+              </PrefetchLink>
             ))}
           </div>
 

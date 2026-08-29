@@ -1,24 +1,17 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import SiteFooter from './site/components/SiteFooter'
 import SiteNav from './site/components/SiteNav'
 import HomePage from './site/pages/HomePage'
-
-// 只有首页随主包加载，各分类页按需下载，
-// 避免一次把上百个动画组件塞进首屏。
-const TextPage = lazy(() => import('./site/pages/TextPage'))
-const MotionPage = lazy(() => import('./site/pages/MotionPage'))
-const ComponentsPage = lazy(() => import('./site/pages/ComponentsPage'))
-const BackgroundsPage = lazy(() => import('./site/pages/BackgroundsPage'))
-const InstallPage = lazy(() => import('./site/pages/InstallPage'))
-
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
-}
+import {
+  BackgroundsPage,
+  ComponentsPage,
+  InstallPage,
+  MotionPage,
+  TextPage,
+  warmRoutesOnIdle,
+} from './site/lib/routes'
+import { useRouteTransition } from './site/lib/useRouteTransition'
 
 function RouteFallback() {
   return (
@@ -52,14 +45,16 @@ function NotFound() {
 }
 
 /**
- * 抽成子组件，以便在 BrowserRouter 内部调用 useLocation。
- * key 随路由变化，让每次切换都重新播放进场动画。
+ * Routes 绑定到「已渲染」的 location 而不是当前 location：
+ * 目标页 chunk 下载完成前，旧页面完整留在屏上，切换因此是连贯的。
  */
 function RoutedContent() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { location: rendered, leaving } = useRouteTransition(location)
+
   return (
-    <div key={pathname} className="page-enter">
-      <Routes>
+    <div key={rendered.pathname} className="page-swap" data-phase={leaving ? 'leave' : 'enter'}>
+      <Routes location={rendered}>
         <Route path="/" element={<HomePage />} />
         <Route path="/text" element={<TextPage />} />
         <Route path="/motion" element={<MotionPage />} />
@@ -73,12 +68,15 @@ function RoutedContent() {
 }
 
 export default function App() {
+  // 空闲时把子页 chunk 预热好，之后的导航基本都能秒开
+  useEffect(() => warmRoutesOnIdle(), [])
+
   return (
     <BrowserRouter>
-      <ScrollToTop />
       <div className="relative min-h-screen bg-ink-950">
         <SiteNav />
-        <main>
+        {/* 预留最小高度，避免从长页切到短页时页脚往上跳 */}
+        <main className="min-h-[70vh]">
           <Suspense fallback={<RouteFallback />}>
             <RoutedContent />
           </Suspense>
