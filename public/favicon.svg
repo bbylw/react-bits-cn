@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+
+  <defs>
+    <linearGradient id="fBrand" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0b478" />
+      <stop offset="0.45" stop-color="#e08a3c" />
+      <stop offset="1" stop-color="#c2603f" />
+    </linearGradient>
+  </defs>
+
+  <!-- 轨道（小尺寸下仅保留轮廓，不画细碎方块） -->
+  <ellipse cx="32" cy="32" rx="27" ry="12" transform="rotate(-20 32 32)" fill="none" stroke="url(#fBrand)" stroke-width="3" opacity="0.55" />
+
+  <!-- 轨道上的四个大比特，保证 16px 下仍可辨认 -->
+  <g fill="url(#fBrand)">
+    <rect x="49" y="17" width="10" height="10" rx="3" />
+    <rect x="5" y="37" width="10" height="10" rx="3" opacity="0.6" />
+    <rect x="30" y="5" width="8" height="8" rx="2.4" opacity="0.75" />
+    <rect x="26" y="51" width="8" height="8" rx="2.4" opacity="0.75" />
+  </g>
+
+  <!-- 中心核心 -->
+  <rect x="20" y="20" width="24" height="24" rx="8" fill="url(#fBrand)" />
+  <g fill="#141210" opacity="0.85">
+    <rect x="25.5" y="25.5" width="6" height="6" rx="1.8" />
+    <rect x="32.5" y="25.5" width="6" height="6" rx="1.8" />
+    <rect x="25.5" y="32.5" width="6" height="6" rx="1.8" />
+    <rect x="32.5" y="32.5" width="6" height="6" rx="1.8" />
+  </g>
+</svg>
