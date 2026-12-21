@@ -24,11 +24,10 @@ export function escapeHtml(input: string): string {
 
 function colorizeCode(chunk: string): string {
   return chunk
-    .replace(/(^|\s)(\/\/[^\n]*)/g, (_m, lead, comment) => `${lead}<span class="tok-comment">${comment}</span>`)
     .replace(KEYWORDS, '<span class="tok-keyword">$1</span>')
     .replace(TYPES, '<span class="tok-type">$1</span>')
     .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-number">$1</span>')
-    .replace(/(<\/?)([A-Z][A-Za-z0-9]*)/g, (_m, brace, tag) => `${brace}<span class="tok-tag">${tag}</span>`)
+    .replace(/(&lt;\/?)([A-Z][A-Za-z0-9]*)/g, (_m, brace, tag) => `${brace}<span class="tok-tag">${tag}</span>`)
 }
 
 /**
@@ -36,22 +35,21 @@ function colorizeCode(chunk: string): string {
  * 顺序很重要：先处理注释与字符串（内部内容不再着色），再处理其余代码。
  */
 export function highlightTsx(source: string): string {
-  const escaped = escapeHtml(source)
-  // 匹配 块注释 / 行注释 / 模板串 / 单双引号字符串
+  // 先在原始源码上切分注释与字符串，避免转义后的实体被数字/关键字规则二次拆开
   const pattern = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|`(?:\\[\s\S]|[^\\`])*`|'(?:\\[\s\S]|[^\\'])*'|"(?:\\[\s\S]|[^\\"])*")/g
 
   let lastIndex = 0
   let out = ''
   let match: RegExpExecArray | null
 
-  while ((match = pattern.exec(escaped)) !== null) {
-    out += colorizeCode(escaped.slice(lastIndex, match.index))
+  while ((match = pattern.exec(source)) !== null) {
+    out += colorizeCode(escapeHtml(source.slice(lastIndex, match.index)))
     const token = match[0]
     const isComment = token.startsWith('//') || token.startsWith('/*')
-    out += `<span class="${isComment ? 'tok-comment' : 'tok-string'}">${token}</span>`
+    out += `<span class="${isComment ? 'tok-comment' : 'tok-string'}">${escapeHtml(token)}</span>`
     lastIndex = match.index + token.length
   }
 
-  out += colorizeCode(escaped.slice(lastIndex))
+  out += colorizeCode(escapeHtml(source.slice(lastIndex)))
   return out
 }

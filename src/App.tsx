@@ -7,6 +7,7 @@ import {
   BackgroundsPage,
   ComponentsPage,
   InstallPage,
+  MicroPage,
   MotionPage,
   TextPage,
   warmRoutesOnIdle,
@@ -59,6 +60,7 @@ function RoutedContent() {
         <Route path="/text" element={<TextPage />} />
         <Route path="/motion" element={<MotionPage />} />
         <Route path="/components" element={<ComponentsPage />} />
+        <Route path="/micro" element={<MicroPage />} />
         <Route path="/backgrounds" element={<BackgroundsPage />} />
         <Route path="/install" element={<InstallPage />} />
         <Route path="*" element={<NotFound />} />

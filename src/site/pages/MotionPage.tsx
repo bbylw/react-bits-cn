@@ -1,33 +1,43 @@
+import { useRef } from 'react'
 import AnimatedContent from '@/components/AnimatedContent'
-import Antigravity from '@/components/Antigravity'
+import BlobCursor from '@/components/BlobCursor'
+import ClickSpark from '@/components/ClickSpark'
+import Crosshair from '@/components/Crosshair'
+import CrystalizedBall from '@/components/CrystalizedBall'
 import Cubes from '@/components/Cubes'
 import CursorGrid from '@/components/CursorGrid'
 import ElasticMesh from '@/components/ElasticMesh'
+import DitherVeil from '@/components/DitherVeil'
 import ElectricBorder from '@/components/ElectricBorder'
+import ElectricLogo from '@/components/ElectricLogo'
 import FadeContent from '@/components/FadeContent'
+import GhostCursor from '@/components/GhostCursor'
 import GlareHover from '@/components/GlareHover'
+import GlowCursor from '@/components/GlowCursor'
 import GradualBlur from '@/components/GradualBlur'
 import HalftoneReveal from '@/components/HalftoneReveal'
 import ImageTrail from '@/components/ImageTrail'
 import LaserFlow from '@/components/LaserFlow'
 import LogoLoop from '@/components/LogoLoop'
-import MagicRings from '@/components/MagicRings'
 import Magnet from '@/components/Magnet'
-import MagnetLines from '@/components/MagnetLines'
 import MetaBalls from '@/components/MetaBalls'
 import MetallicPaint from '@/components/MetallicPaint'
+import NeonLogo from '@/components/NeonLogo'
 import Noise from '@/components/Noise'
 import OrbitImages from '@/components/OrbitImages'
 import PixelSwap from '@/components/PixelSwap'
 import PixelTrail from '@/components/PixelTrail'
 import PixelTransition from '@/components/PixelTransition'
 import Ribbons from '@/components/Ribbons'
+import RippleDistortion from '@/components/RippleDistortion'
 import ScrollExpand from '@/components/ScrollExpand'
 import ShapeBlur from '@/components/ShapeBlur'
+import SplashCursor from '@/components/SplashCursor'
 import StarBorder from '@/components/StarBorder'
 import StickerPeel from '@/components/StickerPeel'
 import Strands from '@/components/Strands'
-import CursorLab from '../components/CursorLab'
+import SwarmCursor from '@/components/SwarmCursor'
+import TargetCursor from '@/components/TargetCursor'
 import PageHeader from '../components/PageHeader'
 import Showcase from '../components/Showcase'
 
@@ -54,6 +64,32 @@ const ORBIT_IMAGES = [
   'https://picsum.photos/seed/orbit-5/300/300',
 ]
 
+
+/** 把瞄准线、目标框限制在演示卡片内部，避免接管整页指针 */
+function CrosshairStage() {
+  const ref = useRef<HTMLDivElement>(null)
+  return (
+    <div ref={ref} className="relative grid h-full w-full place-items-center overflow-hidden">
+      <span data-crosshair-target className="rounded-lg border border-mist-100/15 px-5 py-3 font-mono text-sm text-mist-100">
+        移动指针瞄准
+      </span>
+      <Crosshair containerRef={ref} color="#7c5cff" thickness={1.2} />
+    </div>
+  )
+}
+
+function TargetCursorStage() {
+  const ref = useRef<HTMLDivElement>(null)
+  return (
+    <div ref={ref} className="relative grid h-full w-full place-items-center overflow-hidden">
+      <button type="button" className="rounded-full border border-mist-100/15 bg-ink-800 px-6 py-3 font-mono text-sm text-mist-100">
+        悬停锁定
+      </button>
+      <TargetCursor container={ref} cursorColor="#7c5cff" hideDefaultCursor={false} />
+    </div>
+  )
+}
+
 export default function Interactions() {
   return (
     <>
@@ -61,12 +97,8 @@ export default function Interactions() {
         eyebrow="Animations"
         title="交互效果"
         description="磁吸、流光、粒子场、着色器光标……这些组件把鼠标行为变成界面反馈。多数只需包一层容器即可生效。"
-        count={31}
+        count={39}
       />
-
-      <div className="mx-auto py-14 md:py-20 max-w-7xl px-5 md:px-8">
-        <CursorLab />
-      </div>
 
       <div className="mx-auto py-5 grid max-w-7xl gap-5 px-5 md:grid-cols-2 md:px-8 xl:grid-cols-3">
         <Showcase
@@ -127,7 +159,7 @@ export default function Interactions() {
         </Showcase>
 
         <Showcase name="StarBorder" description="带星芒扫光的胶囊容器，常用于主行动按钮。">
-          <StarBorder as="div" color="#22d3ee" speed="4s" thickness={1} className="inline-block">
+          <StarBorder as="div" color="#22d3ee" duration={4} thickness={1} className="inline-block">
             <span className="px-6 py-2 font-mono text-sm text-mist-50">开始使用</span>
           </StarBorder>
         </Showcase>
@@ -163,14 +195,15 @@ export default function Interactions() {
         <Showcase name="Ribbons" description="由弹簧物理驱动的彩带，随指针摆动并逐渐消散。">
           <Ribbons
             colors={['#7c5cff', '#22d3ee', '#f472b6', '#fbbf24']}
-            baseSpring={0.03}
-            baseThickness={26}
-            speedMultiplier={0.7}
+            thickness={26}
+            stiffness={0.03}
+            bounce={0.1}
+            shape="comet"
           />
         </Showcase>
 
         <Showcase name="Noise" description="可控噪点底纹，为纯色区块增加胶片质感。">
-          <Noise patternSize={220} patternScaleX={1} patternScaleY={1} patternRefreshInterval={2} patternAlpha={18} />
+          <Noise opacity={0.18} size={1} fps={24} blendMode="overlay" contrast={0.35} />
         </Showcase>
 
         <Showcase
@@ -179,26 +212,7 @@ export default function Interactions() {
           height={240}
           bleed
         >
-          <LaserFlow wispDensity={1.1} flowSpeed={0.4} verticalBeamOffset={0.1} horizontalBeamOffset={0.08} />
-        </Showcase>
-
-        <Showcase
-          name="Antigravity"
-          description="反重力粒子环，粒子被指针磁吸并随波形起伏，Three.js 渲染。"
-          tags={['three']}
-          height={250}
-          bleed
-        >
-          <Antigravity
-            count={220}
-            magnetRadius={7}
-            ringRadius={6}
-            waveSpeed={0.35}
-            waveAmplitude={1.1}
-            particleSize={1.6}
-            color="#c4b5fd"
-            particleShape="capsule"
-          />
+          <LaserFlow color="#7c5cff" intensity={1} beamWidth={0.32} fog={0.5} streaks={12} dots={14} speed={0.6} />
         </Showcase>
 
         <Showcase
@@ -218,25 +232,21 @@ export default function Interactions() {
 
         <Showcase
           name="ElasticMesh"
-          description="可拖拽形变网格，支持贴图和双色渐变，松手后弹回原位。"
+          description="可抓取挤压的弹性立体文字，支持气球、铬金属与果冻质感。"
           height={240}
           bleed
         >
           <ElasticMesh
-            color1="#1b1830"
-            color2="#3b2f6b"
-            highlight="#7c5cff"
-            showGrid
-            gridDensity={26}
-            gridOpacity={0.24}
-            stiffness={0.04}
-            damping={0.24}
-            interaction="drag"
+            text="弹性"
+            material="chrome"
+            inflate={0.9}
+            stiffness={0.6}
+            wobble={0.5}
+            grabRadius={70}
+            stretch={0.5}
+            press={0.5}
+            shadow={0.5}
           />
-        </Showcase>
-
-        <Showcase name="MagnetLines" description="矩阵排列的短线整体朝向指针倾斜，形成磁场可视化。">
-          <MagnetLines rows={9} columns={12} containerSize="70vmin" lineColor="#7c5cff" lineWidth="0.8vmin" lineHeight="5vmin" baseAngle={-10} />
         </Showcase>
 
         <Showcase
@@ -268,12 +278,8 @@ export default function Interactions() {
           <CursorGrid />
         </Showcase>
 
-        <Showcase name="MagicRings" description="多层光环围绕指针旋转、呼吸，参数可自由组合。">
-          <MagicRings />
-        </Showcase>
-
         <Showcase name="ShapeBlur" description="基于形状与圆角参数的模糊色块，适合作为卡片底衬。">
-          <ShapeBlur variation={2} shapeSize={1.1} roundness={0.5} circleSize={0.3} />
+          <ShapeBlur sides={6} size={0.55} roundness={0.3} thickness={2} fill blur={18} lensSize={0.32} chroma={0.3} color="#7c5cff" />
         </Showcase>
 
         <Showcase
@@ -353,6 +359,132 @@ export default function Interactions() {
               <span className="font-mono text-xs tracking-widest text-mist-300">REACT BITS</span>
             }
           />
+        </Showcase>
+
+        <Showcase
+          name="BlobCursor"
+          description="液态金属与镀铬胶体质感的跟随光球，支持拉伸、融合与飞溅。"
+          height={240}
+          bleed
+        >
+          <BlobCursor />
+        </Showcase>
+
+        <Showcase
+          name="ClickSpark"
+          description="在任意元素内点击迸发火花，可自定义形状、重力、颜色与辉光。"
+          height={220}
+        >
+          <ClickSpark sparkColor="#7c5cff" sparkSize={14} sparkRadius={28} sparkCount={10} duration={520}>
+            <button type="button" className="rounded-full border border-mist-100/15 bg-ink-800 px-7 py-3.5 font-mono text-sm text-mist-100">
+              点击试试火花
+            </button>
+          </ClickSpark>
+        </Showcase>
+
+        <Showcase
+          name="Crosshair"
+          description="瞄准线准星覆盖层，带坐标读数、目标锁定与点击脉冲反馈。"
+          height={220}
+          bleed
+        >
+          <CrosshairStage />
+        </Showcase>
+
+        <Showcase
+          name="CrystalizedBall"
+          description="水晶折射球体着色器，支持指针扰动、速度控制与多种色彩预置。"
+          tags={['ogl']}
+          height={260}
+          bleed
+        >
+          <CrystalizedBall />
+        </Showcase>
+
+        <Showcase
+          name="DitherVeil"
+          description="抖动网点遮罩，指针划过以像素抖动揭开底层画面。"
+          tags={['ogl']}
+          height={240}
+          bleed
+        >
+          <DitherVeil />
+        </Showcase>
+
+        <Showcase
+          name="ElectricLogo"
+          description="电流沿图形轮廓游走的电击 logo，可调强度、辉光与分叉数量。"
+          tags={['ogl']}
+          height={240}
+          bleed
+        >
+          <ElectricLogo />
+        </Showcase>
+
+        <Showcase
+          name="GhostCursor"
+          description="幽灵烟雾般的指针轨迹，移动时聚拢，停下后缓慢消散。"
+          height={240}
+          bleed
+        >
+          <GhostCursor />
+        </Showcase>
+
+        <Showcase
+          name="GlowCursor"
+          description="带余韵的光迹与辉光光标，支持点击爆发和多种色彩主题。"
+          height={240}
+          bleed
+        >
+          <GlowCursor />
+        </Showcase>
+
+        <Showcase
+          name="NeonLogo"
+          description="把文字或图形变成霓虹热力图，指针划过会像融化一样展开。"
+          height={260}
+          bleed
+        >
+          <NeonLogo text="霓虹" />
+        </Showcase>
+
+        <Showcase
+          name="RippleDistortion"
+          description="指针在画面上激起涟漪、折射与色散，支持悬停或点击触发。"
+          tags={['ogl']}
+          height={240}
+          bleed
+        >
+          <RippleDistortion src={ORBIT_IMAGES[0]} />
+        </Showcase>
+
+        <Showcase
+          name="SplashCursor"
+          description="流体飞溅光标，带粘滞、旋转、彩虹模式与点击水花。"
+          height={240}
+          bleed
+        >
+          <SplashCursor contained />
+        </Showcase>
+
+        <Showcase
+          name="SwarmCursor"
+          description="粒子群跟随指针聚散、回流，点击时向四周爆发。"
+          height={240}
+          bleed
+        >
+          <SwarmCursor>
+            <span className="font-mono text-sm text-mist-100">粒子群跟随指针</span>
+          </SwarmCursor>
+        </Showcase>
+
+        <Showcase
+          name="TargetCursor"
+          description="机械瞄准框跟随指针，锁定交互目标时自动贴合尺寸。"
+          height={220}
+          bleed
+        >
+          <TargetCursorStage />
         </Showcase>
       </div>
     </>

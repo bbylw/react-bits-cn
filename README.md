@@ -10,7 +10,7 @@
 	<br>
   <strong>最大、最具创意的动画 React 组件库。</strong>
   <br />
-  <sub>凭借 165+ 个免费、可定制的文本、背景与 UI 动画脱颖而出。</sub>
+  <sub>凭借 241+ 个免费、可定制的文本、背景、UI 与微交互动画脱颖而出。</sub>
 	<br>
 	<br>
   <a href="https://github.com/davidhdev/react-bits/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/davidhdev/react-bits"></a>
@@ -30,13 +30,13 @@
 
 ## ✨ 为什么选择 React Bits？
 
-React Bits 助你**更快地交付惊艳的界面**。无需耗费数小时从零编写动画，直接取用一个精致的组件，并根据你的需求进行自定义。
+React Bits 帮助团队**更快地交付惊艳的界面**。无需耗费数小时从零编写动画，直接取用一个精致的组件，并按照项目需求进行自定义。
 
-> 💬 **文本动画** · 🌀 **动画** · 🧩 **组件** · 🖼️ **背景**
+> 💬 **文本动画** · 🌀 **动画** · 🧩 **组件** · ✨ **微交互** · 🖼️ **背景**
 
 ## 🚀 功能特性
 
-- **165+ 个组件** —— 文本动画、UI 元素与背景，每周持续增加
+- **241+ 个组件** —— 文本动画、动画、UI 元素、微交互与背景，持续增加
 - **极简依赖** —— 轻量且支持 tree-shaking（摇树优化）
 - **完全可定制** —— 通过 props 调整一切，或直接修改源码
 - **每个组件 4 种变体** —— JS-CSS、JS-TW、TS-CSS、TS-TW（满足所有人的偏好）
@@ -50,7 +50,7 @@ React Bits 助你**更快地交付惊艳的界面**。无需耗费数小时从�
 
 <hr />
 
-### 除了组件，React Bits 还提供**免费的创意工具**，为你的工作流提速：
+### 除了组件，React Bits 还提供**免费的创意工具**，为工作流提速：
 
 | 工具                                                 | 功能说明                                                                                 |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ npx shadcn@latest add @react-bits/BlurText-TS-TW
 
 每个组件页面都附带可直接复制的 CLI 命令。完整详情请参阅[安装指南](https://reactbits.dev/get-started/installation)。
 
-你也可以选择自己偏好的技术栈，手动复制代码。
+也可以选择偏好的技术栈，手动复制代码。
 
 ## 🚀 赞助商
 
@@ -97,13 +97,13 @@ React Bits 由以下优秀的赞助商鼎力支持：
 
 <hr />
 
-**[成为赞助商](https://reactbits.dev/sponsors)** —— 让你的品牌每月触达 50 万+ 开发者。
+**[成为赞助商](https://reactbits.dev/sponsors)** —— 帮助品牌每月触达 50 万+ 开发者。
 
 ## 🤝 贡献
 
-我们非常欢迎你的帮助！查看[待处理 issue](https://github.com/DavidHDev/react-bits/issues)，或通过[功能建议模板](https://github.com/DavidHDev/react-bits/issues/new?template=2-feature-request.yml)提交想法。
+欢迎参与贡献！查看[待处理 issue](https://github.com/DavidHDev/react-bits/issues)，或通过[功能建议模板](https://github.com/DavidHDev/react-bits/issues/new?template=2-feature-request.yml)提交想法。
 
-请先阅读[贡献指南](https://github.com/DavidHDev/react-bits/blob/main/CONTRIBUTING.md) —— 感谢你让 React Bits 变得更好！
+请先阅读[贡献指南](https://github.com/DavidHDev/react-bits/blob/main/CONTRIBUTING.md) —— 感谢每一份让 React Bits 变得更好的贡献！
 
 ## 🙌 贡献者
 
@@ -130,7 +130,7 @@ React Bits 由以下优秀的赞助商鼎力支持：
 
 ## 🗳️ 致谢
 
-React Bits 偶尔会从公开可用的代码示例中获取灵感。这些内容会被改写为功能完整、可定制的组件，支持 JS、TS、CSS 与 Tailwind。如果你认出自己贡献的作品，请[提交 issue](https://github.com/DavidHDev/react-bits/issues)申请署名。
+React Bits 偶尔会从公开可用的代码示例中获取灵感。这些内容会被改写为功能完整、可定制的组件，支持 JS、TS、CSS 与 Tailwind。如发现相关署名遗漏，请[提交 issue](https://github.com/DavidHDev/react-bits/issues)申请署名。
 
 ## 📄 许可证
 

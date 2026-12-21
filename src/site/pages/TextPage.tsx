@@ -6,13 +6,17 @@ import CountUp from '@/components/CountUp'
 import CurvedLoop from '@/components/CurvedLoop'
 import DecryptedText from '@/components/DecryptedText'
 import DepthText from '@/components/DepthText'
+import EchoText from '@/components/EchoText'
+import FoldText from '@/components/FoldText'
 import FallingText from '@/components/FallingText'
 import FuzzyText from '@/components/FuzzyText'
 import GlitchText from '@/components/GlitchText'
 import GradientText from '@/components/GradientText'
 import MaskedHeading from '@/components/MaskedHeading'
+import ParticleText from '@/components/ParticleText'
 import RotatingText from '@/components/RotatingText'
 import ScrambledText from '@/components/ScrambledText'
+import ScrollFloat from '@/components/ScrollFloat'
 import ScrollReveal from '@/components/ScrollReveal'
 import ScrollVelocity from '@/components/ScrollVelocity'
 import ShinyText from '@/components/ShinyText'
@@ -20,6 +24,8 @@ import Shuffle from '@/components/Shuffle'
 import SplitFlapText from '@/components/SplitFlapText'
 import SplitText from '@/components/SplitText'
 import StrokeText from '@/components/StrokeText'
+import TechText from '@/components/TechText'
+import TextCursor from '@/components/TextCursor'
 import TextLoop from '@/components/TextLoop'
 import TextPressure from '@/components/TextPressure'
 import TextType from '@/components/TextType'
@@ -38,7 +44,7 @@ export default function TextAnimations() {
         eyebrow="Text Animations"
         title="文本动画"
         description="从逐字入场到字符解扰、ASCII 立体渲染，文字不再只是静态排版。每个组件都支持自定义时长、缓动与触发时机。"
-        count={27}
+        count={33}
       />
 
       <div className="mx-auto py-14 md:py-20 grid max-w-7xl gap-5 px-5 md:grid-cols-2 md:px-8 xl:grid-cols-3">
@@ -196,7 +202,7 @@ export default function TextAnimations() {
 
         <Showcase name="CircularText" description="文字沿环形路径排布并自转，常用作旋转徽标。">
           <CircularText
-            text="REACT BITS · 中文站 · "
+            text="REACT BITS · MOTION · "
             spinDuration={18}
             onHover="speedUp"
             className="text-brand-violet"
@@ -220,8 +226,8 @@ export default function TextAnimations() {
           bleed
         >
           <FallingText
-            text="React Bits 中文站 让界面动起来 物理下落 碰撞反弹"
-            highlightWords={['React', 'Bits', '中文站']}
+            text="React Bits 让界面动起来 物理下落 碰撞反弹"
+            highlightWords={['React', 'Bits', '动起来']}
             trigger="auto"
             backgroundColor="transparent"
             wireframes={false}
@@ -269,7 +275,7 @@ export default function TextAnimations() {
           height={280}
           bleed
         >
-          <ASCIIText text="REACT" asciiFontSize={8} textFontSize={180} textColor="#fdf9f3" enableWaves />
+          <ASCIIText text="REACT" asciiFontSize={8} textScale={1.35} textColor="#fdf9f3" waves={1} />
         </Showcase>
 
         <Showcase name="Shuffle" description="字符先被打乱洗牌，再逐位落位成最终文本。">
@@ -352,6 +358,61 @@ export default function TextAnimations() {
               falloff="linear"
             />
           </div>
+        </Showcase>
+
+        <Showcase
+          name="EchoText"
+          description="文字向外扩散出多层回声，可随指针、自动循环或页面滚动触发。"
+          height={250}
+          bleed
+        >
+          <EchoText text="回声文字" fontSize="clamp(2.4rem, 7vw, 4rem)" mode="both" />
+        </Showcase>
+
+        <Showcase
+          name="FoldText"
+          description="字符像纸张、百叶窗或翻牌一样折叠展开，支持悬停再次折回。"
+          height={250}
+          bleed
+        >
+          <FoldText text="设计展开" fontSize={64} />
+        </Showcase>
+
+        <Showcase
+          name="ParticleText"
+          description="文字由粒子汇聚、受击散开再弹回，支持点击爆发与指针排斥。"
+          height={260}
+          bleed
+        >
+          <ParticleText text="粒子文字" fontSize="clamp(2.8rem, 10vw, 4.4rem)" />
+        </Showcase>
+
+        <Showcase
+          name="TechText"
+          description="工程制图风格的技术文字，带测量标注、描边与扫描线效果。"
+          height={260}
+          bleed
+        >
+          <TechText text="REACT" fontSize={100} />
+        </Showcase>
+
+        <Showcase
+          name="TextCursor"
+          description="跟随指针的字符轨迹，支持印章、链条与丝带三种模式。"
+          height={240}
+          bleed
+        >
+          <TextCursor text="光迹" mode="chain" />
+        </Showcase>
+
+        <Showcase
+          name="ScrollFloat"
+          description="滚动时字符逐个漂浮、翻转或散开归位，支持多种入场节奏。"
+          height={200}
+        >
+          <ScrollFloat textClassName="text-2xl font-semibold text-mist-50">
+            向上滚动，文字逐一浮现
+          </ScrollFloat>
         </Showcase>
       </div>
     </>

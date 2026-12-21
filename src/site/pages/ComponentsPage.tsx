@@ -3,9 +3,12 @@ import AccordionGallery from '@/components/AccordionGallery'
 import AnimatedList from '@/components/AnimatedList'
 import BorderGlow from '@/components/BorderGlow'
 import BounceCards from '@/components/BounceCards'
+import BubbleMenu from '@/components/BubbleMenu'
+import Carousel from '@/components/Carousel'
 import CardNav from '@/components/CardNav'
 import CardSwap, { Card } from '@/components/CardSwap'
 import ChromaGrid from '@/components/ChromaGrid'
+import CircularCarousel from '@/components/CircularCarousel'
 import CircularGallery from '@/components/CircularGallery'
 import Counter from '@/components/Counter'
 import CurvedInput from '@/components/CurvedInput'
@@ -13,17 +16,26 @@ import DecayCard from '@/components/DecayCard'
 import DepthCarousel from '@/components/DepthCarousel'
 import Dock from '@/components/Dock'
 import DomeGallery from '@/components/DomeGallery'
+import DriftWall from '@/components/DriftWall'
 import ElasticSlider from '@/components/ElasticSlider'
 import FlowingMenu from '@/components/FlowingMenu'
+import FlexCarousel from '@/components/FlexCarousel'
 import FluidGlass from '@/components/FluidGlass'
 import FlyingPosters from '@/components/FlyingPosters'
 import Folder from '@/components/Folder'
 import GlassIcons from '@/components/GlassIcons'
+import HoloCard from '@/components/HoloCard'
 import GlassSurface from '@/components/GlassSurface'
 import GooeyNav from '@/components/GooeyNav'
 import InfiniteMenu from '@/components/InfiniteMenu'
+import InfiniteSpiral from '@/components/InfiniteSpiral'
+import Lanyard from '@/components/Lanyard'
+import LineSidebar from '@/components/LineSidebar'
+import LiquidDrag from '@/components/LiquidDrag'
 import MagicBento from '@/components/MagicBento'
 import Masonry from '@/components/Masonry'
+import ModelViewer from '@/components/ModelViewer'
+import MorphSlider from '@/components/MorphSlider'
 import OptionWheel from '@/components/OptionWheel'
 import PixelCard from '@/components/PixelCard'
 import PillNav from '@/components/PillNav'
@@ -80,6 +92,44 @@ const ACCORDION_ITEMS = [
   { image: img('acc-5', 900, 700), label: '极光' },
 ]
 
+const INFINITE_SPIRAL_ITEMS = Array.from({ length: 10 }, (_, index) => ({
+  src: img(`spiral-${index + 1}`, 360, 360),
+  alt: `螺旋图片 ${index + 1}`,
+}))
+
+const LINE_SIDEBAR_ITEMS = ['概览', '组件', '动效', '背景', '微交互', '模板', '文档', '更新']
+
+const STACK_CARDS = [
+  <div key="card-1" className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#7c5cff] via-[#4c3aa8] to-[#161226] p-5 text-center">
+    <div>
+      <p className="font-mono text-xs tracking-widest text-white/60">01</p>
+      <h4 className="mt-2 text-lg font-semibold text-white">文本动画</h4>
+      <p className="mt-1 text-xs text-white/60">逐字入场与字符解扰</p>
+    </div>
+  </div>,
+  <div key="card-2" className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#22d3ee] via-[#226e8b] to-[#0f1c25] p-5 text-center">
+    <div>
+      <p className="font-mono text-xs tracking-widest text-white/60">02</p>
+      <h4 className="mt-2 text-lg font-semibold text-white">交互效果</h4>
+      <p className="mt-1 text-xs text-white/60">磁吸、粒子场与光标</p>
+    </div>
+  </div>,
+  <div key="card-3" className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#f472b6] via-[#8f3b70] to-[#231223] p-5 text-center">
+    <div>
+      <p className="font-mono text-xs tracking-widest text-white/60">03</p>
+      <h4 className="mt-2 text-lg font-semibold text-white">微交互</h4>
+      <p className="mt-1 text-xs text-white/60">AI 原生细粒度控件</p>
+    </div>
+  </div>,
+  <div key="card-4" className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#fbbf24] via-[#936a17] to-[#221a0a] p-5 text-center">
+    <div>
+      <p className="font-mono text-xs tracking-widest text-white/60">04</p>
+      <h4 className="mt-2 text-lg font-semibold text-white">背景特效</h4>
+      <p className="mt-1 text-xs text-white/60">实时着色器整屏底图</p>
+    </div>
+  </div>,
+]
+
 const POSTERS = [
   img('poster-1', 700, 1000),
   img('poster-2', 700, 1000),
@@ -123,7 +173,7 @@ export default function UiComponents() {
         eyebrow="Components"
         title="UI 组件"
         description="导航、画廊、卡片、表单……这些是可直接嵌入产品的成品模块，同样保持零框架锁定、源码可读可改。"
-        count={37}
+        count={49}
       />
 
       <div className="mx-auto py-14 md:py-20 grid max-w-7xl gap-5 px-5 md:grid-cols-2 md:px-8 xl:grid-cols-3">
@@ -154,7 +204,6 @@ export default function UiComponents() {
             imageWidth="240px"
             rotateAmplitude={14}
             scaleOnHover={1.1}
-            showMobileWarning={false}
             showTooltip
           />
         </Showcase>
@@ -208,8 +257,7 @@ export default function UiComponents() {
               { label: '背景', href: '#backgrounds' },
             ]}
             particleCount={12}
-            particleDistances={[70, 8]}
-            colors={[1, 2, 3, 1, 2, 3, 1, 4]}
+            colors={['#7c5cff', '#22d3ee', '#f472b6', '#fbbf24', '#7c5cff', '#22d3ee', '#f472b6', '#a78bfa']}
             initialActiveIndex={0}
           />
         </Showcase>
@@ -227,10 +275,12 @@ export default function UiComponents() {
               { label: '背景', href: '#backgrounds' },
               { label: '安装', href: '#install' },
             ]}
-            baseColor="#f2f0fb"
-            pillColor="#1b1830"
-            hoveredPillTextColor="#0b0913"
-            initialLoadAnimation
+            theme="dark"
+            highlightColor="#7c5cff"
+            highlightTextColor="#0b0913"
+            barColor="#151129"
+            textColor="#f2f0fb"
+            intro
           />
         </Showcase>
 
@@ -267,7 +317,10 @@ export default function UiComponents() {
           <CardNav
             logo={logo('RB', '#22d3ee')}
             logoAlt="React Bits"
-            baseColor="#f2f0fb"
+            theme="dark"
+            accentColor="#7c5cff"
+            cta={{ label: '开始使用', href: '#components' }}
+            intro
             items={[
               {
                 label: '组件',
@@ -283,7 +336,7 @@ export default function UiComponents() {
                 bgColor: '#3b2f6b',
                 textColor: '#f2f0fb',
                 links: [
-                  { label: '官方文档', href: 'https://reactbits.dev', ariaLabel: '官方文档' },
+                  { label: '组件文档', href: 'https://reactbits.dev', ariaLabel: '组件文档' },
                   { label: 'GitHub', href: 'https://github.com/DavidHDev/react-bits', ariaLabel: 'GitHub' },
                 ],
               },
@@ -305,7 +358,7 @@ export default function UiComponents() {
           >
             <Step>
               <h4 className="text-base font-medium text-mist-50">选择组件</h4>
-              <p className="mt-1.5 text-[13px] text-mist-300">在官网浏览 134 个组件，挑一个顺眼的。</p>
+              <p className="mt-1.5 text-[13px] text-mist-300">浏览 241 个组件，挑一个顺眼的。</p>
             </Step>
             <Step>
               <h4 className="text-base font-medium text-mist-50">复制源码</h4>
@@ -323,7 +376,7 @@ export default function UiComponents() {
           description="可叠放的卡片堆栈，拖动或点击把卡片送到最后一层。"
           height={280}
         >
-          <Stack randomRotation={false} sensitivity={180} sendToBackOnClick={false} />
+          <Stack cards={STACK_CARDS} layout="fan" visible={4} sendToBackOnClick />
         </Showcase>
 
         <Showcase
@@ -364,15 +417,15 @@ export default function UiComponents() {
           height={320}
           bleed
         >
-          <InfiniteMenu items={INFINITE_ITEMS} scale={1} />
+          <InfiniteMenu items={INFINITE_ITEMS} theme="dark" accentColor="#7c5cff" />
         </Showcase>
 
         <Showcase
           name="Counter"
-          description="翻转式数字计数器，每位数字独立滚动，支持渐变遮罩。"
+          description="翻转式数字计数器，每位数字独立滚动，带弹性回弹与动效模糊。"
           height={180}
         >
-          <Counter value={2026} fontSize={72} padding={6} gap={8} textColor="#f2f0fb" fontWeight={700} gradientFrom="#7c5cff" gradientTo="#22d3ee" />
+          <Counter value={2026} fontSize={72} gap={8} textColor="#f2f0fb" fontWeight={700} bounce={0.25} motionBlur />
         </Showcase>
 
         <Showcase name="ElasticSlider" description="带弹性回弹的滑块，可开启步进与左右图标。">
@@ -393,8 +446,9 @@ export default function UiComponents() {
             avatarUrl={img('avatar', 300, 300)}
             miniAvatarUrl={img('avatar', 300, 300)}
             enableTilt
-            behindGlowEnabled
-            behindGlowColor="rgba(124, 92, 255, 0.5)"
+            holo={0.8}
+            glare={0.5}
+            backdropColor="#151129"
             showUserInfo
           />
         </Showcase>
@@ -406,7 +460,7 @@ export default function UiComponents() {
           height={300}
           bleed
         >
-          <ChromaGrid items={CHROMA_ITEMS} radius={280} damping={0.45} fadeOut={0.6} ease="power3.out" />
+          <ChromaGrid items={CHROMA_ITEMS} theme="dark" radius={280} damping={0.45} fadeOut={0.6} reveal="spotlight" />
         </Showcase>
 
         <Showcase name="PixelCard" description="悬停时以像素块扩张揭示内容，带四种预设配色。" height={220}>
@@ -417,8 +471,8 @@ export default function UiComponents() {
           </PixelCard>
         </Showcase>
 
-        <Showcase name="ReflectiveCard" description="模拟金属反射的卡片，可调模糊、粗糙度与位移强度。" height={240}>
-          <ReflectiveCard blurStrength={11} metalness={0.9} roughness={0.28} overlayColor="rgba(124,92,255,0.12)" />
+        <Showcase name="ReflectiveCard" description="模拟金属反射的卡片，可调模糊、粗糙度与位移强度。" height={380}>
+          <ReflectiveCard name="林清越" role="前端工程师" status="在线" theme="dark" width={260} height={350} blurStrength={11} metalness={0.9} roughness={0.28} tint="#8b6cff" enableTilt />
         </Showcase>
 
         <Showcase name="DecayCard" description="卡片以像素腐化方式切换内容，适合做对比展示。" height={240}>
@@ -444,7 +498,7 @@ export default function UiComponents() {
           description="滚动时卡片层层堆叠吸附，带缩放、旋转与模糊过渡。"
           height={320}
         >
-          <ScrollStack itemDistance={46} itemScale={0.04} itemStackDistance={28} stackPosition="18%" scaleEndPosition="8%" baseScale={0.86} rotationAmount={0} blurAmount={0} useWindowScroll={false}>
+          <ScrollStack itemDistance={46} itemScale={0.04} itemStackDistance={28} stackPosition="18%" baseScale={0.86} rotationAmount={0} blurAmount={0} dimAmount={0.2} tiltAmount={0}>
             <ScrollStackItem itemClassName="bg-ink-800 p-5">
               <h4 className="font-mono text-sm text-brand-violet">第一层</h4>
               <p className="mt-1.5 text-[13px] text-mist-300">向上滚动，卡片会依次叠在上方。</p>
@@ -509,7 +563,7 @@ export default function UiComponents() {
             containerHeight={190}
             animationDelay={0.4}
             animationStagger={0.08}
-            easeType="elastic.out(1, 0.8)"
+            bounciness={0.8}
             enableHover
           />
         </Showcase>
@@ -520,7 +574,7 @@ export default function UiComponents() {
           height={320}
           bleed
         >
-          <Masonry items={MASONRY_ITEMS} ease="power3.out" duration={0.6} stagger={0.05} animateFrom="bottom" scaleOnHover hoverScale={0.97} blurToFocus colorShiftOnHover />
+          <Masonry items={MASONRY_ITEMS} duration={0.6} stagger={0.05} animateFrom="bottom" hoverEffect="zoom" blurToFocus />
         </Showcase>
 
         <Showcase name="Folder" description="可展开的文件夹，打开时露出内部堆叠内容。" height={240}>
@@ -609,13 +663,128 @@ export default function UiComponents() {
           height={300}
           bleed
         >
-          <FluidGlass mode="lens" backgroundColor="#0b0913" textColor="#f2f0fb" />
+          <FluidGlass text="液态玻璃" shape="torus" interaction="follow" size={240} background="#0b0913" textColor="#f2f0fb" tint={0.25} color="#7c5cff" />
         </Showcase>
 
         <Showcase name="GlassSurface" description="Apple 风格玻璃容器，带实时扭曲、光照与饱和度控制。" height={240}>
           <GlassSurface width={260} height={150} borderRadius={22} blur={16} opacity={0.9} brightness={56} backgroundOpacity={0.08} saturation={1.3} className="grid place-items-center">
             <span className="font-mono text-sm text-mist-50">Glass Surface</span>
           </GlassSurface>
+        </Showcase>
+
+        <Showcase
+          name="BubbleMenu"
+          description="圆形气泡组成的可展开菜单，弹性缩放并错峰浮现。"
+          height={320}
+          bleed
+        >
+          <BubbleMenu logo={logo('RB', '#7c5cff')} menuBg="#1b1830" menuContentColor="#f2f0fb" />
+        </Showcase>
+
+        <Showcase
+          name="Carousel"
+          description="支持惯性滑动、多种切换效果、自动播放与指示器的轮播组件。"
+          height={320}
+          bleed
+        >
+          <Carousel baseWidth={260} aspectRatio={1.25} autoplay pauseOnHover draggable />
+        </Showcase>
+
+        <Showcase
+          name="CircularCarousel"
+          description="3D 环形图片轮播，卡片可弯曲，带惯性拖动、吸附与点击聚焦。"
+          height={320}
+          bleed
+        >
+          <CircularCarousel cardWidth={190} autoplay="drift" speed={14} pauseOnHover />
+        </Showcase>
+
+        <Showcase
+          name="DriftWall"
+          description="多列图片缓速漂移的瀑布墙，支持透视、视差与悬停提亮。"
+          height={320}
+          bleed
+        >
+          <DriftWall columns={4} tileWidth={150} tileHeight={105} />
+        </Showcase>
+
+        <Showcase
+          name="FlexCarousel"
+          description="带液态折射镜头的轮播，滑动时卡片会弯曲、聚焦与色散。"
+          tags={['ogl']}
+          height={300}
+          bleed
+        >
+          <FlexCarousel />
+        </Showcase>
+
+        <Showcase
+          name="HoloCard"
+          description="可倾斜的收藏卡，全息镭射与细闪随角度流动。"
+          height={340}
+        >
+          <HoloCard image={img('holo-card', 600, 840)} alt="全息卡片" width={220} />
+        </Showcase>
+
+        <Showcase
+          name="InfiniteSpiral"
+          description="图片沿垂直螺旋轨道无限循环，可拖动浏览并带边缘虚化。"
+          height={320}
+          bleed
+        >
+          <InfiniteSpiral items={INFINITE_SPIRAL_ITEMS} radius={130} cardWidth={78} cardHeight={78} verticalSpacing={44} />
+        </Showcase>
+
+        <Showcase
+          name="Lanyard"
+          description="带真实物理摆动的工牌挂绳，可拖拽旋转并模拟重力回弹。"
+          tags={['three']}
+          height={340}
+          bleed
+        >
+          <Lanyard
+            frontImage="/assets/lanyard/card-front.webp"
+            backImage="/assets/lanyard/card-back.webp"
+            strapImage="/assets/lanyard/lanyard.png"
+            size={0.62}
+          />
+        </Showcase>
+
+        <Showcase
+          name="LineSidebar"
+          description="带指示线与磁吸位移的侧边栏导航，指针靠近时条目会偏移。"
+          height={260}
+        >
+          <LineSidebar items={LINE_SIDEBAR_ITEMS} accentColor="#7c5cff" textColor="#b8b4cc" markerColor="#5b5670" />
+        </Showcase>
+
+        <Showcase
+          name="LiquidDrag"
+          description="拖动图片轮播像玻璃一样弯曲流动，切换时带色散与高光。"
+          tags={['ogl']}
+          height={320}
+          bleed
+        >
+          <LiquidDrag />
+        </Showcase>
+
+        <Showcase
+          name="ModelViewer"
+          description="支持 GLB、GLTF、FBX 与 OBJ 的 3D 模型查看器，可旋转缩放并切换环境光。"
+          tags={['three']}
+          height={320}
+          bleed
+        >
+          <ModelViewer url="/assets/3d/cube.glb" width="100%" height="100%" />
+        </Showcase>
+
+        <Showcase
+          name="MorphSlider"
+          description="切换图片时产生融化、涟漪、撕裂与漩涡等流体形态变化。"
+          height={320}
+          bleed
+        >
+          <MorphSlider />
         </Showcase>
       </div>
     </>

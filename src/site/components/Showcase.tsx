@@ -12,12 +12,24 @@ const sourceLoaders = import.meta.glob<string>('../../components/*.tsx', {
   query: '?raw',
   import: 'default',
 })
+const styleLoaders = import.meta.glob<string>('../../components/*.css', {
+  query: '?raw',
+  import: 'default',
+})
 
 async function loadSource(name: string): Promise<string | null> {
   const loader = sourceLoaders[`../../components/${name}.tsx`]
   if (!loader) return null
   try {
-    return await loader()
+    const code = await loader()
+    const styleLoader = styleLoaders[`../../components/${name}.css`]
+    if (!styleLoader) return code
+    try {
+      const css = await styleLoader()
+      return `${code}\n\n/* ${name}.css */\n${css}`
+    } catch {
+      return code
+    }
   } catch {
     return null
   }

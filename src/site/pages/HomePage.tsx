@@ -25,7 +25,7 @@ const FEATURES = [
   },
   {
     title: '持续生长',
-    desc: '官方每周都在补充新组件与变体，覆盖文本、交互、UI 模块与整屏背景四大方向。',
+    desc: '组件库持续补充新组件与变体，覆盖文本、交互、UI 模块、微交互与整屏背景五大方向。',
   },
 ]
 
@@ -34,29 +34,43 @@ const CATEGORIES = [
     to: '/text',
     en: 'Text Animations',
     name: '文本动画',
-    count: 27,
+    count: 33,
     desc: '逐字入场、字符解扰、翻页牌、ASCII 立体渲染 —— 让文字拥有呼吸感。',
   },
   {
     to: '/motion',
     en: 'Animations',
     name: '交互效果',
-    count: 31,
+    count: 39,
     desc: '磁吸、流光、粒子场、着色器光标 —— 把指针行为变成界面反馈。',
   },
   {
     to: '/components',
     en: 'Components',
     name: 'UI 组件',
-    count: 37,
+    count: 49,
     desc: '导航、画廊、卡片、表单 —— 可直接嵌入产品的成品模块。',
+  },
+  {
+    to: '/micro',
+    en: 'Micro',
+    name: '微交互',
+    count: 51,
+    desc: '状态球、代理授权、提示词输入与弹性反馈 —— 面向 AI 界面与高频操作的细粒度控件。',
   },
   {
     to: '/backgrounds',
     en: 'Backgrounds',
     name: '背景特效',
-    count: 40,
+    count: 69,
     desc: '极光、流体、星系、网格 —— 全部由着色器实时渲染的整屏视觉。',
+  },
+  {
+    to: '/install',
+    en: 'Get Started',
+    name: '安装使用',
+    count: '3 种方式',
+    desc: '三种接入方式、四种技术变体，以及一份可直接复制的最短上手路径。',
   },
 ]
 
@@ -103,7 +117,7 @@ export default function HomePage() {
               </h2>
               <p className="mt-5 flex items-center gap-2 font-mono text-sm text-mist-500">
                 <Sparkles size={14} className="text-brand-cyan" />
-                本站共收录 135 个组件
+                共收录 241 个组件
               </p>
             </AnimatedContent>
 
@@ -113,9 +127,10 @@ export default function HomePage() {
                   React Bits 是一套面向 React 的动画与交互组件集合，覆盖
                   <span className="mx-1 text-mist-50">文本动画</span>、
                   <span className="mx-1 text-mist-50">交互效果</span>、
-                  <span className="mx-1 text-mist-50">UI 组件</span>与
+                  <span className="mx-1 text-mist-50">UI 组件</span>、
+                  <span className="mx-1 text-mist-50">微交互</span>与
                   <span className="mx-1 text-mist-50">背景特效</span>
-                  四大方向。它刻意不发布成 npm 包 —— 你拿到的是组件源码本身。
+                  五大方向。它刻意不发布成 npm 包 —— 你拿到的是组件源码本身。
                 </p>
                 <p>
                   这意味着没有版本升级的牵绊，也没有样式覆盖的拉锯战。看中哪个效果，就把它的源码复制进项目，
@@ -165,7 +180,7 @@ export default function HomePage() {
               to="/components"
               className="rounded-full border border-mist-100/15 px-4 py-2 font-mono text-[13px] text-mist-100 transition-colors hover:border-brand-violet/50 hover:text-mist-50"
             >
-              查看全部组件 →
+              查看全部组件
             </PrefetchLink>
           </div>
 
@@ -215,12 +230,11 @@ export default function HomePage() {
               <Counter
                 value={2026}
                 fontSize={72}
-                padding={6}
                 gap={8}
                 textColor="#f2f0fb"
                 fontWeight={700}
-                gradientFrom="#7c5cff"
-                gradientTo="#22d3ee"
+                bounce={0.25}
+                motionBlur
               />
             </Showcase>
           </div>
@@ -240,7 +254,7 @@ export default function HomePage() {
             每个分类都是独立页面，只加载该页所需的组件，不必一次性扛下上百个动画。
           </p>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((category) => (
               <PrefetchLink
                 key={category.to}
@@ -253,13 +267,12 @@ export default function HomePage() {
                     <span className="font-mono text-[11px] tracking-[0.2em] text-brand-violet uppercase">
                       {category.en}
                     </span>
-                    <span className="font-mono text-[12px] text-mist-500">{category.count} 个</span>
+                    <span className="font-mono text-[12px] text-mist-500">{category.count ? (typeof category.count === 'number' ? `${category.count} 个` : category.count) : null}</span>
                   </div>
                   <h3 className="mt-3 text-xl font-medium text-mist-50">{category.name}</h3>
                   <p className="mt-2 text-[13px] leading-relaxed text-mist-300">{category.desc}</p>
                   <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[12px] text-brand-cyan">
                     进入分类
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </span>
                 </div>
               </PrefetchLink>

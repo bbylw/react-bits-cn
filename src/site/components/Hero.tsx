@@ -7,9 +7,9 @@ import ShinyText from '@/components/ShinyText'
 import StarBorder from '@/components/StarBorder'
 
 const STATS = [
-  { value: 134, suffix: '+', label: '动画组件' },
-  { value: 238, suffix: '', label: '页面区块' },
-  { value: 500, suffix: 'K+', label: '月触达开发者' },
+  { value: 241, suffix: '', label: '组件与特效' },
+  { value: 5, suffix: '', label: '大分类' },
+  { value: 4, suffix: '', label: '种技术变体' },
 ]
 
 export default function Hero() {
@@ -25,7 +25,7 @@ export default function Hero() {
         <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-mist-100/15 bg-ink-950/60 px-3.5 py-1.5 shadow-[0_0_32px_-14px_rgba(224,138,60,0.55)] backdrop-blur-sm">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-cyan" />
           <ShinyText
-            text="134+ 组件 · 4 种技术变体 · 复制即用"
+            text="241 组件 · 5 大分类 · 4 种技术变体"
             className="text-[12px] tracking-wide"
             speed={3}
           />
@@ -43,7 +43,7 @@ export default function Hero() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xl text-mist-300 sm:text-2xl">
           <span>用 React Bits 玩转</span>
           <RotatingText
-            texts={['文本动画', '交互动效', 'UI 组件', '着色器背景']}
+            texts={['文本动画', '交互动效', 'UI 组件', '微交互', '着色器背景']}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             mainClassName="px-2.5 py-1 bg-brand-violet/25 text-brand-violet overflow-hidden rounded-lg"
             staggerFrom="last"
@@ -65,7 +65,7 @@ export default function Hero() {
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <PrefetchLink to="/text">
-            <StarBorder as="button" className="px-1 py-1" color="#7c5cff" speed="5s">
+            <StarBorder as="button" className="px-1 py-1" color="#7c5cff" duration={5}>
               <span className="px-5 font-mono text-sm font-medium">浏览组件</span>
             </StarBorder>
           </PrefetchLink>

@@ -9,6 +9,7 @@ const loaders: Record<string, () => Promise<{ default: ComponentType }>> = {
   '/text': () => import('../pages/TextPage'),
   '/motion': () => import('../pages/MotionPage'),
   '/components': () => import('../pages/ComponentsPage'),
+  '/micro': () => import('../pages/MicroPage'),
   '/backgrounds': () => import('../pages/BackgroundsPage'),
   '/install': () => import('../pages/InstallPage'),
 }
@@ -40,6 +41,7 @@ function createLazy(path: string): LazyExoticComponent<ComponentType> {
 export const TextPage = createLazy('/text')
 export const MotionPage = createLazy('/motion')
 export const ComponentsPage = createLazy('/components')
+export const MicroPage = createLazy('/micro')
 export const BackgroundsPage = createLazy('/backgrounds')
 export const InstallPage = createLazy('/install')
 

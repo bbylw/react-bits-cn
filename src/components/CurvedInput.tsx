@@ -1,3 +1,5 @@
+'use client';
+
 import {
   useEffect,
   useId,
@@ -14,6 +16,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type SyntheticEvent
 } from 'react';
+import './CurvedInput.css';
 
 const DEG = 180 / Math.PI;
 
@@ -256,7 +259,7 @@ const CurvedInput = ({
   const [caretU, setCaretU] = useState(0);
   const [scrollLen, setScrollLen] = useState(0);
   const [btnTextW, setBtnTextW] = useState(0);
-  const [, setFontTick] = useState(0);
+  const [fontTick, setFontTick] = useState(0);
 
   const val = value !== undefined ? value : innerValue;
   const display = type === 'password' ? '•'.repeat(val.length) : val;
@@ -347,7 +350,7 @@ const CurvedInput = ({
       setScrollLen(next);
     }
     setCaretU(layout.textStartU + (caretLen - next) * geom.uPerLen);
-  });
+  }, [geom, layout, caretIndex, display, buttonText, fontTick, className, style]);
 
   const commitValue = (v: string) => {
     if (value === undefined) setInnerValue(v);
@@ -452,7 +455,7 @@ const CurvedInput = ({
     content = (
       <svg
         ref={svgRef}
-        className="block w-full h-auto overflow-visible [&_text]:font-[inherit] cursor-text select-none [-webkit-tap-highlight-color:transparent]"
+        className="curved-input__svg"
         width={geom.W}
         height={round2(geom.svgH)}
         viewBox={`0 0 ${geom.W} ${round2(geom.svgH)}`}
@@ -467,7 +470,7 @@ const CurvedInput = ({
         </defs>
 
         <path
-          className={`opacity-0 transition-opacity duration-[250ms] ease-in-out ${focused ? 'opacity-[0.28]' : ''}`}
+          className="curved-input__ring"
           d={bandPath}
           fill="none"
           stroke={accentColor}
@@ -546,7 +549,7 @@ const CurvedInput = ({
 
         {showButton && (
           <g
-            className="group outline-none cursor-pointer"
+            className="curved-input__button"
             role="button"
             tabIndex={0}
             aria-label={buttonText}
@@ -562,11 +565,7 @@ const CurvedInput = ({
               }
             }}
           >
-            <path
-              className="group-active:brightness-[0.94] group-focus-visible:brightness-[1.18] group-hover:brightness-[1.12] transition-[filter,opacity] duration-200 ease-in-out"
-              d={buttonPath}
-              fill={accentColor}
-            />
+            <path className="curved-input__button-bg" d={buttonPath} fill={accentColor} />
             <path id={buttonPathId} d={buttonTextPath} fill="none" />
             <text
               fill={btnFgColor}
@@ -597,7 +596,7 @@ const CurvedInput = ({
   return (
     <form
       ref={rootRef}
-      className={`relative block w-full max-w-full m-0 ${className}`.trim()}
+      className={`curved-input ${focused ? 'curved-input--focused' : ''} ${className}`.trim()}
       style={{ width: typeof width === 'number' ? `${width}px` : width, ...style }}
       onSubmit={handleSubmit}
       noValidate
@@ -605,7 +604,7 @@ const CurvedInput = ({
       {content}
       <input
         ref={inputRef}
-        className="absolute inset-0 bg-transparent opacity-0 m-0 p-0 border-0 outline-none w-full h-full text-transparent text-base pointer-events-none [caret-color:transparent]"
+        className="curved-input__field"
         type={safeType}
         inputMode={inputMode}
         name={name}

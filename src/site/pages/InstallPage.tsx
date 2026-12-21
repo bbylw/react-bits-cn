@@ -34,8 +34,8 @@ npx jsrepo add @react-bits/text-animations/*-TS-TW`,
   {
     id: 'manual',
     name: '手动复制',
-    desc: '在官网打开组件页切到 Code 标签，选好语言与样式，把源码粘进项目即可。',
-    code: `# 1) 打开组件页 → Code 标签 → 选择 TS + Tailwind
+    desc: '打开组件页切到 Code 标签，选好语言与样式，把源码粘进项目即可。',
+    code: `# 1) 打开组件页，切到 Code 标签并选择 TS + Tailwind
 https://reactbits.dev/text-animations/blur-text
 
 # 2) 新建文件 src/components/BlurText.tsx，粘贴源码
@@ -61,11 +61,11 @@ const VARIANTS = [
 ]
 
 const STACK = [
-  { name: 'React', version: '19.2', note: '组件基于最新 React 编写' },
-  { name: 'Vite', version: '8.2', note: '构建与开发服务器' },
-  { name: 'TypeScript', version: '7.0', note: '全站类型安全' },
+  { name: 'React', version: '19.3', note: '组件基于最新 React 编写' },
+  { name: 'Vite', version: '8.4', note: '构建与开发服务器' },
+  { name: 'TypeScript', version: '7.1', note: '全站类型安全' },
   { name: 'Tailwind CSS', version: '4.3', note: 'CSS-first 主题配置' },
-  { name: 'Bun', version: '1.4', note: '包管理与任务运行' },
+  { name: 'Bun', version: '1.5', note: '包管理与任务运行' },
 ]
 
 export default function Install() {
@@ -123,9 +123,9 @@ export default function Install() {
           </div>
 
           <div className="hairline-card p-5">
-            <h3 className="font-mono text-sm text-mist-50">本站技术栈</h3>
+            <h3 className="font-mono text-sm text-mist-50">技术栈</h3>
             <p className="mt-2 text-[13px] leading-relaxed text-mist-300">
-              这个中文站本身就是用 react-bits 组件搭起来的，全部采用各依赖的最新发行版。
+              这个站点本身也是用 React Bits 组件搭建的，并保持各依赖为最新发行版。
             </p>
             <ul className="mt-4 flex flex-col divide-y divide-ink-700/60">
               {STACK.map((item) => (
@@ -151,6 +151,8 @@ export default function Install() {
               <li><span className="text-brand-cyan">gsap</span> — 滚动触发与编排动画</li>
               <li><span className="text-brand-cyan">ogl</span> — 轻量着色器背景</li>
               <li><span className="text-brand-cyan">three</span> — 3D 与后处理特效</li>
+              <li><span className="text-brand-cyan">@hugeicons/react</span> — 微交互与菜单图标</li>
+              <li><span className="text-brand-cyan">vgpu</span> — 高性能着色器特效</li>
               <li><span className="text-brand-cyan">matter-js</span> — 物理下落与碰撞</li>
             </ul>
           </div>

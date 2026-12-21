@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Github, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { prefetchRoute } from '../lib/routes'
 import Logo from './Logo'
@@ -10,11 +10,20 @@ const NAV_ITEMS = [
   { label: '文本动画', to: '/text' },
   { label: '交互效果', to: '/motion' },
   { label: 'UI 组件', to: '/components' },
+  { label: '微交互', to: '/micro' },
   { label: '背景特效', to: '/backgrounds' },
   { label: '安装使用', to: '/install' },
 ]
 
 const GITHUB_URL = 'https://github.com/DavidHDev/react-bits'
+
+function GitHubIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z" />
+    </svg>
+  )
+}
 
 export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false)
@@ -123,10 +132,10 @@ export default function SiteNav() {
       </div>
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 md:px-8">
-        <NavLink to="/" aria-label="React Bits 中文站首页" className="hidden md:block">
+        <NavLink to="/" aria-label="React Bits 首页" className="hidden md:block">
           <Logo size={28} withWordmark suffix="" />
         </NavLink>
-        <NavLink to="/" aria-label="React Bits 中文站首页" className="md:hidden">
+        <NavLink to="/" aria-label="React Bits 首页" className="md:hidden">
           <Logo size={28} />
         </NavLink>
 
@@ -181,7 +190,7 @@ export default function SiteNav() {
             rel="noreferrer"
             className="hidden items-center gap-1.5 rounded-lg border border-ink-600/70 px-3 py-1.5 font-mono text-[12px] text-mist-300 transition-colors hover:border-brand-violet/50 hover:text-mist-50 md:flex"
           >
-            <Github size={14} />
+            <GitHubIcon size={14} />
             GitHub
           </a>
 
@@ -233,8 +242,8 @@ export default function SiteNav() {
             rel="noreferrer"
             className="mt-2 flex items-center gap-2 rounded-lg border border-ink-600/70 px-3 py-2.5 font-mono text-[13px] text-mist-300 transition-colors hover:border-brand-violet/50 hover:text-mist-50"
           >
-            <Github size={15} />
-            GitHub 仓库
+            <GitHubIcon size={15} />
+            GitHub
           </a>
         </nav>
       </div>

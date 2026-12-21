@@ -1,13 +1,17 @@
+'use client';
+
 import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  CSSProperties,
   PointerEvent as ReactPointerEvent,
   KeyboardEvent as ReactKeyboardEvent
 } from 'react';
 import gsap from 'gsap';
+import './DepthCarousel.css';
 
 export type DepthCarouselItem = string | { image: string; alt?: string };
 type TiltDirection = 'left' | 'right';
@@ -403,8 +407,8 @@ const DepthCarousel = ({
   return (
     <div
       ref={rootRef}
-      className={`relative flex h-full min-h-[320px] w-full cursor-grab touch-pan-y select-none items-center justify-center outline-none [perspective-origin:50%_50%] active:cursor-grabbing focus-visible:rounded-xl focus-visible:outline-2 focus-visible:outline-white/50 focus-visible:[outline-offset:4px] ${className}`.trim()}
-      style={{ perspective: `${perspective}px` }}
+      className={`depth-carousel ${className}`.trim()}
+      style={{ '--dc-perspective': `${perspective}px` } as CSSProperties}
       role="group"
       aria-roledescription="carousel"
       aria-label="Depth carousel"
@@ -415,11 +419,11 @@ const DepthCarousel = ({
       onPointerCancel={onPointerEnd}
       onKeyDown={onKeyDown}
     >
-      <div className="absolute inset-0 [transform-style:preserve-3d]" ref={stageRef}>
+      <div className="depth-carousel__stage" ref={stageRef}>
         {data.map((item, i) => (
           <div
             key={i}
-            className="absolute left-1/2 top-1/2 cursor-pointer overflow-hidden bg-[#0b0d12] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.65),0_8px_20px_-10px_rgba(0,0,0,0.5)] [transform:translate(-50%,-50%)] [transform-origin:center] [will-change:transform,opacity,filter]"
+            className="depth-carousel__card"
             ref={el => {
               cardRefs.current[i] = el;
             }}
@@ -429,14 +433,9 @@ const DepthCarousel = ({
             aria-hidden={active !== i}
             onClick={() => onCardClick(i)}
           >
-            <img
-              className="block h-full w-full select-none object-cover [pointer-events:none] [-webkit-user-drag:none]"
-              src={item.image}
-              alt={item.alt || ''}
-              draggable={false}
-            />
+            <img className="depth-carousel__img" src={item.image} alt={item.alt || ''} draggable={false} />
             <span
-              className="pointer-events-none absolute inset-0 opacity-0 mix-blend-multiply"
+              className="depth-carousel__tint"
               ref={el => {
                 overlayRefs.current[i] = el;
               }}
@@ -450,7 +449,7 @@ const DepthCarousel = ({
         <>
           <button
             type="button"
-            className="absolute left-4 top-1/2 z-[3000] grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-[rgba(18,20,26,0.55)] text-white backdrop-blur-md transition-[background,border-color,transform] duration-200 hover:border-white/40 hover:bg-[rgba(28,31,40,0.85)] active:scale-95"
+            className="depth-carousel__arrow depth-carousel__arrow--prev"
             aria-label="Previous slide"
             onClick={() => navigateBy(-1)}
           >
@@ -467,7 +466,7 @@ const DepthCarousel = ({
           </button>
           <button
             type="button"
-            className="absolute right-4 top-1/2 z-[3000] grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-[rgba(18,20,26,0.55)] text-white backdrop-blur-md transition-[background,border-color,transform] duration-200 hover:border-white/40 hover:bg-[rgba(28,31,40,0.85)] active:scale-95"
+            className="depth-carousel__arrow depth-carousel__arrow--next"
             aria-label="Next slide"
             onClick={() => navigateBy(1)}
           >
@@ -486,11 +485,7 @@ const DepthCarousel = ({
       )}
 
       {showIndicators && count > 1 && (
-        <div
-          className="absolute bottom-4 left-1/2 z-[3000] flex -translate-x-1/2 gap-2 rounded-full bg-[rgba(14,16,22,0.4)] px-3 py-2 backdrop-blur-sm"
-          role="tablist"
-          aria-label="Slides"
-        >
+        <div className="depth-carousel__dots" role="tablist" aria-label="Slides">
           {data.map((_, i) => (
             <button
               key={i}
@@ -498,9 +493,7 @@ const DepthCarousel = ({
               role="tab"
               aria-selected={active === i}
               aria-label={`Go to slide ${i + 1}`}
-              className={`h-[7px] cursor-pointer rounded-full transition-[width,background] duration-[250ms] ${
-                active === i ? 'w-5 bg-white' : 'w-[7px] bg-white/30'
-              }`}
+              className={`depth-carousel__dot${active === i ? ' is-active' : ''}`}
               onClick={() => setFocus(i, true)}
             />
           ))}

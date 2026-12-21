@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
  * （"bits"，大小与透明度递减形成旋转拖尾）、中心的 2×2 比特矩阵核心。
  *
  * 配色全部引用主题变量，改主题即改徽标：
- * 轨道与比特 = 浅琥珀 → 琥珀橙 → 赤陶；核心 = 赤金 → 琥珀橙。
+ * 轨道与比特 = 浅琥珀、琥珀橙、赤陶；核心 = 赤金、琥珀橙。
  */
 const BITS = [
   { x: 52.93, y: 19.61, s: 7, o: 0.95 },
@@ -29,12 +29,12 @@ type LogoProps = {
   size?: number
   /** 是否在徽标右侧显示站点名 */
   withWordmark?: boolean
-  /** 站点名后缀，默认「中文站」；传空字符串则只显示 React Bits */
+  /** 站点名后缀，默认不显示；传空字符串则只显示 React Bits */
   suffix?: string
   className?: string
 }
 
-export default function Logo({ size = 28, withWordmark = false, suffix = '中文站', className }: LogoProps) {
+export default function Logo({ size = 28, withWordmark = false, suffix = '', className }: LogoProps) {
   // useId 保证同页面多个实例时渐变 id 不冲突
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const brand = `rbBrand${id}`
@@ -48,7 +48,7 @@ export default function Logo({ size = 28, withWordmark = false, suffix = '中文
         viewBox="0 0 64 64"
         fill="none"
         role="img"
-        aria-label="React Bits 中文站"
+        aria-label="React Bits"
         className="shrink-0 overflow-visible"
       >
         <defs>
