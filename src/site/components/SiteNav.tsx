@@ -1,18 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Menu, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { prefetchRoute } from '../lib/routes'
 import Logo from './Logo'
 
 const NAV_ITEMS = [
-  { label: '首页', to: '/' },
-  { label: '文本动画', to: '/text' },
-  { label: '交互效果', to: '/motion' },
-  { label: 'UI 组件', to: '/components' },
-  { label: '微交互', to: '/micro' },
-  { label: '背景特效', to: '/backgrounds' },
-  { label: '安装使用', to: '/install' },
+  { label: '首页', to: '/', count: null },
+  { label: '文本动画', to: '/text', count: 33 },
+  { label: '交互效果', to: '/motion', count: 39 },
+  { label: 'UI 组件', to: '/components', count: 49 },
+  { label: '微交互', to: '/micro', count: 51 },
+  { label: '背景特效', to: '/backgrounds', count: 69 },
+  { label: '安装使用', to: '/install', count: null },
 ]
 
 const GITHUB_URL = 'https://github.com/DavidHDev/react-bits'
@@ -29,6 +29,7 @@ export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [shortcut, setShortcut] = useState('⌘K')
   const { pathname } = useLocation()
   const navRef = useRef<HTMLElement>(null)
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
@@ -38,6 +39,16 @@ export default function SiteNav() {
   const warm = (to: string) => {
     void prefetchRoute(to)
   }
+
+  const openSearch = () => {
+    setMenuOpen(false)
+    window.dispatchEvent(new Event('react-bits:open-search'))
+  }
+
+  useEffect(() => {
+    const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+    setShortcut(isMac ? '⌘K' : 'Ctrl K')
+  }, [])
 
   // 滚动状态与阅读进度：用 rAF 节流，避免滚动时高频 setState
   useEffect(() => {
@@ -81,7 +92,7 @@ export default function SiteNav() {
       }
       const navRect = nav.getBoundingClientRect()
       const rect = active.getBoundingClientRect()
-      // 首次定位不带过渡，之后每次移动才animate
+      // 首次定位不带过渡，之后每次移动才 animate
       setPill((prev) => ({ x: rect.left - navRect.left, width: rect.width, ready: true, animate: prev.ready }))
     }
 
@@ -126,25 +137,22 @@ export default function SiteNav() {
       {/* 阅读进度条 */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden">
         <div
-          className="h-full origin-left bg-gradient-to-r from-brand-violet via-brand-pink to-brand-cyan"
+          className="h-full origin-left bg-gradient-to-r from-brand-primary via-brand-clay to-brand-gold"
           style={{ transform: `scaleX(${progress})`, opacity: scrolled ? 1 : 0 }}
         />
       </div>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 md:px-8">
-        <NavLink to="/" aria-label="React Bits 首页" className="hidden md:block">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5 md:px-8">
+        <NavLink to="/" aria-label="React Bits 首页" className="shrink-0">
           <Logo size={28} withWordmark suffix="" />
         </NavLink>
-        <NavLink to="/" aria-label="React Bits 首页" className="md:hidden">
-          <Logo size={28} />
-        </NavLink>
 
-        <nav ref={navRef} className="relative hidden items-center gap-1 md:flex">
+        <nav ref={navRef} aria-label="主导航" className="relative hidden items-center gap-0.5 lg:flex">
           {/* 单个高亮块在导航项之间滑动，比逐个显隐更连贯 */}
           <span
             aria-hidden
             className={cn(
-              'pointer-events-none absolute top-0 left-0 h-full rounded-lg bg-gradient-to-r from-brand-violet/25 to-brand-cyan/15 ring-1 ring-inset ring-white/10',
+              'pointer-events-none absolute top-0 left-0 h-full rounded-lg bg-gradient-to-r from-brand-primary/22 to-brand-accent/12 ring-1 ring-inset ring-white/10',
               pill.animate &&
                 'transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
             )}
@@ -166,7 +174,7 @@ export default function SiteNav() {
               onFocus={() => warm(item.to)}
               className={({ isActive }) =>
                 cn(
-                  'group relative rounded-lg px-3 py-1.5 text-[13px] transition-colors duration-200',
+                  'group relative rounded-lg px-2.5 py-1.5 text-[13px] transition-colors duration-200 xl:px-3',
                   isActive ? 'text-mist-50' : 'text-mist-300 hover:text-mist-50',
                 )
               }
@@ -174,7 +182,7 @@ export default function SiteNav() {
               {({ isActive }) => (
                 <>
                   {!isActive && (
-                    <span className="absolute inset-0 rounded-lg bg-gradient-to-r from-brand-violet/25 to-brand-cyan/15 opacity-0 transition-opacity duration-200 group-hover:opacity-70" />
+                    <span className="absolute inset-0 rounded-lg bg-gradient-to-r from-brand-primary/22 to-brand-accent/12 opacity-0 transition-opacity duration-200 group-hover:opacity-70" />
                   )}
                   <span className="relative">{item.label}</span>
                 </>
@@ -183,12 +191,26 @@ export default function SiteNav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={openSearch}
+            aria-label="搜索组件"
+            title={`搜索组件（${shortcut}）`}
+            className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-ink-600/70 bg-ink-900/40 px-2.5 font-mono text-[12px] text-mist-300 transition-colors hover:border-brand-primary/45 hover:text-mist-50"
+          >
+            <Search size={15} aria-hidden />
+            <span className="hidden lg:inline">搜索</span>
+            <kbd className="hidden rounded border border-ink-600/70 bg-ink-950/60 px-1.5 py-0.5 font-mono text-[10px] text-mist-500 xl:inline">
+              {shortcut}
+            </kbd>
+          </button>
+
           <a
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-1.5 rounded-lg border border-ink-600/70 px-3 py-1.5 font-mono text-[12px] text-mist-300 transition-colors hover:border-brand-violet/50 hover:text-mist-50 md:flex"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-ink-600/70 px-3 font-mono text-[12px] text-mist-300 transition-colors hover:border-brand-primary/45 hover:text-mist-50 lg:flex"
           >
             <GitHubIcon size={14} />
             GitHub
@@ -199,51 +221,76 @@ export default function SiteNav() {
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? '关闭菜单' : '打开菜单'}
             aria-expanded={menuOpen}
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg border border-ink-600/70 text-mist-200 transition-colors hover:border-brand-violet/50 hover:text-mist-50 md:hidden"
+            aria-controls="mobile-nav"
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg border border-ink-600/70 text-mist-200 transition-colors hover:border-brand-primary/45 hover:text-mist-50 lg:hidden"
           >
             {menuOpen ? <X size={17} /> : <Menu size={17} />}
           </button>
         </div>
       </div>
 
+      {/* 移动端抽屉遮罩 */}
+      {menuOpen ? (
+        <button
+          type="button"
+          aria-label="关闭菜单"
+          tabIndex={-1}
+          onClick={() => setMenuOpen(false)}
+          className="absolute inset-x-0 top-full -z-10 h-[100dvh] cursor-default bg-ink-950/75 backdrop-blur-sm lg:hidden"
+        />
+      ) : null}
+
       {/* 移动端抽屉 */}
       <div
+        id="mobile-nav"
+        aria-hidden={!menuOpen}
         className={cn(
-          'absolute inset-x-0 top-full border-b border-ink-700/60 bg-ink-950/95 backdrop-blur-xl md:hidden',
+          'absolute inset-x-0 top-full z-10 border-b border-ink-700/60 bg-ink-950/97 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl lg:hidden',
           'transition-all duration-300 ease-out',
           menuOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0',
         )}
       >
-        <nav className="flex flex-col gap-1 px-5 py-4">
-          {NAV_ITEMS.map((item, index) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              onClick={() => setMenuOpen(false)}
-              onPointerEnter={() => warm(item.to)}
-              style={{ transitionDelay: menuOpen ? `${index * 35}ms` : '0ms' }}
-              className={({ isActive }) =>
-                cn(
-                  'rounded-lg px-3 py-2.5 text-[14px] transition-all duration-300',
-                  isActive
-                    ? 'bg-brand-violet/20 text-mist-50'
-                    : 'text-mist-300 hover:bg-ink-800/70 hover:text-mist-50',
-                  menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0',
-                )
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+        <nav aria-label="移动端导航" className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto px-4 py-4 sm:px-5">
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item, index) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                tabIndex={menuOpen ? undefined : -1}
+                onClick={() => setMenuOpen(false)}
+                onPointerEnter={() => warm(item.to)}
+                style={{ transitionDelay: menuOpen ? `${index * 30}ms` : '0ms' }}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] transition-all duration-300',
+                    isActive
+                      ? 'bg-brand-primary/16 text-mist-50 ring-1 ring-inset ring-brand-primary/25'
+                      : 'text-mist-300 hover:bg-ink-800/70 hover:text-mist-50',
+                    menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0',
+                  )
+                }
+              >
+                <span>{item.label}</span>
+                {item.count ? (
+                  <span className="font-mono text-[11px] text-mist-500">{item.count}</span>
+                ) : null}
+              </NavLink>
+            ))}
+          </div>
+
           <a
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 flex items-center gap-2 rounded-lg border border-ink-600/70 px-3 py-2.5 font-mono text-[13px] text-mist-300 transition-colors hover:border-brand-violet/50 hover:text-mist-50"
+            tabIndex={menuOpen ? undefined : -1}
+            className="mt-3 flex items-center justify-between rounded-xl border border-ink-600/70 px-3.5 py-2.5 font-mono text-[13px] text-mist-300 transition-colors hover:border-brand-primary/45 hover:text-mist-50"
           >
-            <GitHubIcon size={15} />
-            GitHub
+            <span className="flex items-center gap-2">
+              <GitHubIcon size={15} />
+              GitHub
+            </span>
+            <span className="text-[11px] text-mist-500">MIT + Commons Clause</span>
           </a>
         </nav>
       </div>

@@ -40,6 +40,7 @@ import SwarmCursor from '@/components/SwarmCursor'
 import TargetCursor from '@/components/TargetCursor'
 import PageHeader from '../components/PageHeader'
 import Showcase from '../components/Showcase'
+import { usePageMeta } from '../lib/usePageMeta'
 
 /** 生成内联 SVG 作为演示用的品牌 logo，避免额外网络请求 */
 function makeLogo(label: string, color: string): string {
@@ -91,6 +92,8 @@ function TargetCursorStage() {
 }
 
 export default function Interactions() {
+  usePageMeta('交互效果', '磁吸、流光、粒子场、着色器光标……这些组件把鼠标行为变成界面反馈。多数只需包一层容器即可生效。')
+
   return (
     <>
       <PageHeader

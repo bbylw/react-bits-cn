@@ -69,7 +69,7 @@ interface Config {
   count: number;
 }
 
-const DEFAULT_ITEMS: JellyRadioItem[] = ['Off', 'Low', 'Medium', 'High', 'Max'];
+const DEFAULT_ITEMS: JellyRadioItem[] = ['关闭', '低', '中', '高', '最高'];
 const SIZES: Record<string, [number, number, number]> = { sm: [28, 12, 12], md: [36, 13, 15], lg: [44, 14, 20] };
 
 const spring = (k: number, m: number, bounce: number) => ({

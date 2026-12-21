@@ -28,11 +28,11 @@ export interface AgentGateProps {
 }
 
 const scopes: AccessScope[] = ['once', 'session'];
-const labels = { once: 'Just once', session: 'This session' };
+const labels = { once: '仅本次', session: '本次会话' };
 
 export default function AgentGate({
-  title = 'Read project files?',
-  description = 'Atlas wants to read your project notes.',
+  title = '读取项目文件？',
+  description = 'Atlas 想要读取项目笔记。',
   icon,
   decision: controlled,
   defaultScope = 'once',
@@ -72,7 +72,7 @@ export default function AgentGate({
     shouldFocus.current = false;
     (
       group.current?.querySelector<HTMLButtonElement>(
-        settled ? '[aria-label="Undo decision"]' : '[aria-checked="true"],button[data-deny]'
+        settled ? '[aria-label="撤销决定"]' : '[aria-checked="true"],button[data-deny]'
       ) ?? group.current
     )?.focus({ preventScroll: true });
   }, [settled]);
@@ -164,15 +164,15 @@ export default function AgentGate({
             transition={fade}
           >
             <div className="agent-gate__title" id={titleId}>
-              {settled ? (allowed ? 'Access allowed' : 'Access denied') : title}
+              {settled ? (allowed ? '已允许访问' : '已拒绝访问') : title}
             </div>
             <div className="agent-gate__description">
               {settled
                 ? allowed
                   ? scope === 'once'
-                    ? 'For this request only'
-                    : 'Until this session ends'
-                  : 'No access granted'
+                    ? '仅限本次请求'
+                    : '在当前会话内有效'
+                  : '未授予访问权限'
                 : description}
             </div>
           </motion.div>
@@ -181,7 +181,7 @@ export default function AgentGate({
           <motion.button
             type="button"
             className="agent-gate__tap agent-gate__undo"
-            aria-label="Undo decision"
+            aria-label="撤销决定"
             onClick={() => respond(null)}
             initial={{ opacity: 0, rotate: reduce ? 0 : 40 }}
             animate={{ opacity: 1, rotate: 0 }}
@@ -199,7 +199,7 @@ export default function AgentGate({
         inert={settled}
       >
         {showScope && (
-          <div role="radiogroup" aria-label="Access duration" className="agent-gate__switch">
+          <div role="radiogroup" aria-label="授权时长" className="agent-gate__switch">
             <motion.div
               className="agent-gate__selection"
               aria-hidden="true"
@@ -244,10 +244,10 @@ export default function AgentGate({
             className="agent-gate__tap agent-gate__deny"
             onClick={() => respond('deny')}
           >
-            Deny
+            拒绝
           </button>
           <button type="button" className="agent-gate__tap agent-gate__allow" onClick={() => respond('allow')}>
-            Allow
+            允许
           </button>
         </div>
       </motion.div>

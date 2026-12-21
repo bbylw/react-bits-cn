@@ -1,19 +1,42 @@
-import { Bell, Home, Mail, Search, Settings, Sparkles, User } from 'lucide-react'
+import { lazy, Suspense, useState, type ComponentType } from 'react'
+import {
+  Bell,
+  Check,
+  Copy,
+  Home,
+  LayoutGrid,
+  Mail,
+  MousePointer2,
+  Search,
+  Settings,
+  Sparkles,
+  Terminal,
+  Type,
+  User,
+  Waves,
+} from 'lucide-react'
 import AnimatedContent from '@/components/AnimatedContent'
-import Counter from '@/components/Counter'
-import DecryptedText from '@/components/DecryptedText'
-import Dock from '@/components/Dock'
-import LogoLoop from '@/components/LogoLoop'
-import Magnet from '@/components/Magnet'
 import SpotlightCard from '@/components/SpotlightCard'
 import Hero from '../components/Hero'
 import PrefetchLink from '../components/PrefetchLink'
 import Showcase from '../components/Showcase'
+import { prefetchRoute } from '../lib/routes'
+import { usePageMeta } from '../lib/usePageMeta'
+
+// Below-the-fold demos are split out and only fetched when their card nears the viewport.
+const DecryptedText = lazy(() => import('@/components/DecryptedText'))
+const Magnet = lazy(() => import('@/components/Magnet'))
+const Dock = lazy(() => import('@/components/Dock'))
+const LogoLoop = lazy(() => import('@/components/LogoLoop'))
+const Counter = lazy(() => import('@/components/Counter'))
+
+const HOME_DESCRIPTION =
+  '241 个高质量、可动画、可交互、完全可定制的 React 组件，覆盖文本动画、交互效果、UI 组件、微交互与着色器背景。源码即组件，复制即用。'
 
 const FEATURES = [
   {
-    title: '复制即用',
-    desc: '它不作为一个 npm 依赖存在 —— 你拿到的是源码。贴进项目，随手改样式、改逻辑，没有黑盒。',
+    title: '源码交付',
+    desc: '组件不作为 npm 包发布，交付的是完整源码。贴进项目即可自由改样式、改逻辑，没有黑盒。',
   },
   {
     title: '四种技术变体',
@@ -29,13 +52,31 @@ const FEATURES = [
   },
 ]
 
-const CATEGORIES = [
+type CategoryItem = {
+  to: string
+  en: string
+  name: string
+  count: number | string
+  desc: string
+  action: string
+  icon: ComponentType<{ size?: number; className?: string }>
+  iconClass: string
+  glowClass: string
+  eyebrowClass: string
+}
+
+const CATEGORIES: CategoryItem[] = [
   {
     to: '/text',
     en: 'Text Animations',
     name: '文本动画',
     count: 33,
     desc: '逐字入场、字符解扰、翻页牌、ASCII 立体渲染 —— 让文字拥有呼吸感。',
+    action: '浏览文本动画',
+    icon: Type,
+    iconClass: 'bg-brand-primary/12 text-brand-primary-soft ring-brand-primary/25',
+    glowClass: 'bg-brand-primary/12 group-hover:bg-brand-primary/22',
+    eyebrowClass: 'text-brand-primary-soft',
   },
   {
     to: '/motion',
@@ -43,6 +84,11 @@ const CATEGORIES = [
     name: '交互效果',
     count: 39,
     desc: '磁吸、流光、粒子场、着色器光标 —— 把指针行为变成界面反馈。',
+    action: '浏览交互效果',
+    icon: MousePointer2,
+    iconClass: 'bg-brand-accent/12 text-brand-accent-soft ring-brand-accent/25',
+    glowClass: 'bg-brand-accent/12 group-hover:bg-brand-accent/22',
+    eyebrowClass: 'text-brand-accent-soft',
   },
   {
     to: '/components',
@@ -50,6 +96,11 @@ const CATEGORIES = [
     name: 'UI 组件',
     count: 49,
     desc: '导航、画廊、卡片、表单 —— 可直接嵌入产品的成品模块。',
+    action: '浏览 UI 组件',
+    icon: LayoutGrid,
+    iconClass: 'bg-brand-gold/12 text-brand-gold ring-brand-gold/25',
+    glowClass: 'bg-brand-gold/10 group-hover:bg-brand-gold/20',
+    eyebrowClass: 'text-brand-gold',
   },
   {
     to: '/micro',
@@ -57,6 +108,11 @@ const CATEGORIES = [
     name: '微交互',
     count: 51,
     desc: '状态球、代理授权、提示词输入与弹性反馈 —— 面向 AI 界面与高频操作的细粒度控件。',
+    action: '浏览微交互',
+    icon: Sparkles,
+    iconClass: 'bg-brand-clay/14 text-brand-clay ring-brand-clay/25',
+    glowClass: 'bg-brand-clay/12 group-hover:bg-brand-clay/20',
+    eyebrowClass: 'text-brand-clay',
   },
   {
     to: '/backgrounds',
@@ -64,6 +120,11 @@ const CATEGORIES = [
     name: '背景特效',
     count: 69,
     desc: '极光、流体、星系、网格 —— 全部由着色器实时渲染的整屏视觉。',
+    action: '打开背景剧场',
+    icon: Waves,
+    iconClass: 'bg-brand-accent/12 text-brand-accent-soft ring-brand-accent/25',
+    glowClass: 'bg-brand-accent/12 group-hover:bg-brand-accent/22',
+    eyebrowClass: 'text-brand-accent-soft',
   },
   {
     to: '/install',
@@ -71,6 +132,11 @@ const CATEGORIES = [
     name: '安装使用',
     count: '3 种方式',
     desc: '三种接入方式、四种技术变体，以及一份可直接复制的最短上手路径。',
+    action: '查看安装指南',
+    icon: Terminal,
+    iconClass: 'bg-mist-100/8 text-mist-100 ring-mist-100/15',
+    glowClass: 'bg-mist-100/6 group-hover:bg-mist-100/10',
+    eyebrowClass: 'text-mist-300',
   },
 ]
 
@@ -89,15 +155,59 @@ const makeLogo = (label: string, color: string) => {
 }
 
 const LOGOS = [
-  { src: makeLogo('REACT', '#7dd3fc'), alt: 'React' },
-  { src: makeLogo('VITE', '#fcd34d'), alt: 'Vite' },
-  { src: makeLogo('TAILWIND', '#86efac'), alt: 'Tailwind' },
-  { src: makeLogo('TYPESCRIPT', '#c4b5fd'), alt: 'TypeScript' },
-  { src: makeLogo('BUN', '#f9a8d4'), alt: 'Bun' },
-  { src: makeLogo('GSAP', '#a5b4fc'), alt: 'GSAP' },
+  { src: makeLogo('REACT', '#f0b478'), alt: 'React' },
+  { src: makeLogo('VITE', '#d9b04e'), alt: 'Vite' },
+  { src: makeLogo('TAILWIND', '#97c9bf'), alt: 'Tailwind' },
+  { src: makeLogo('TYPESCRIPT', '#e08a3c'), alt: 'TypeScript' },
+  { src: makeLogo('BUN', '#d98363'), alt: 'Bun' },
+  { src: makeLogo('GSAP', '#c6bbb0'), alt: 'GSAP' },
 ]
 
+const INSTALL_COMMAND = 'npx shadcn@latest add @react-bits/BlurText-TS-TW'
+
+function DemoFallback() {
+  return <div aria-hidden className="h-full w-full animate-pulse rounded-xl bg-ink-800/40" />
+}
+
+function openSearch() {
+  window.dispatchEvent(new Event('react-bits:open-search'))
+}
+
+function QuickInstall() {
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(INSTALL_COMMAND)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto mt-8 flex max-w-xl items-center justify-between gap-3 rounded-xl border border-ink-700/80 bg-ink-950/70 px-4 py-3 text-left ring-1 ring-white/[0.02] backdrop-blur-sm">
+      <code className="min-w-0 truncate font-mono text-[12px] text-mist-300">
+        <span className="mr-2 text-brand-primary">$</span>
+        {INSTALL_COMMAND}
+      </code>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? '已复制命令' : '复制命令'}
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-ink-600/70 px-2.5 py-1 font-mono text-[11px] text-mist-300 transition-colors hover:border-brand-primary/45 hover:text-mist-50"
+      >
+        {copied ? <Check size={12} aria-hidden /> : <Copy size={12} aria-hidden />}
+        {copied ? '已复制' : '复制'}
+      </button>
+    </div>
+  )
+}
+
 export default function HomePage() {
+  usePageMeta(undefined, HOME_DESCRIPTION)
+
   return (
     <>
       <Hero />
@@ -107,7 +217,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <AnimatedContent distance={60} direction="horizontal" duration={0.9}>
-              <span className="font-mono text-[11px] tracking-[0.28em] text-brand-violet uppercase">
+              <span className="font-mono text-[11px] tracking-[0.28em] text-brand-primary uppercase">
                 What is React Bits
               </span>
               <h2 className="mt-4 text-3xl font-semibold leading-snug tracking-tight text-mist-50 sm:text-4xl">
@@ -116,7 +226,7 @@ export default function HomePage() {
                 动画组件库
               </h2>
               <p className="mt-5 flex items-center gap-2 font-mono text-sm text-mist-500">
-                <Sparkles size={14} className="text-brand-cyan" />
+                <Sparkles size={14} className="text-brand-accent" />
                 共收录 241 个组件
               </p>
             </AnimatedContent>
@@ -130,11 +240,11 @@ export default function HomePage() {
                   <span className="mx-1 text-mist-50">UI 组件</span>、
                   <span className="mx-1 text-mist-50">微交互</span>与
                   <span className="mx-1 text-mist-50">背景特效</span>
-                  五大方向。它刻意不发布成 npm 包 —— 你拿到的是组件源码本身。
+                  五大方向。它刻意不发布成 npm 包 —— 源码本身才是交付物。
                 </p>
                 <p>
-                  这意味着没有版本升级的牵绊，也没有样式覆盖的拉锯战。看中哪个效果，就把它的源码复制进项目，
-                  调参数、改结构、换实现，全都随你。组件之间彼此独立，装一个不会影响另一个。
+                  这意味着没有版本升级的牵绊，也没有样式覆盖的拉锯战。看中哪个效果，把源码复制进项目，
+                  调参数、改结构、换实现，都不受约束。组件之间彼此独立，装一个不会影响另一个。
                 </p>
                 <p>
                   为了让不同技术栈的团队都能直接用，每个组件都提供
@@ -151,8 +261,11 @@ export default function HomePage() {
           <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((feature, index) => (
               <AnimatedContent key={feature.title} distance={40} delay={index * 0.08} duration={0.7}>
-                <SpotlightCard className="h-full p-6" spotlightColor="rgba(124, 92, 255, 0.18)">
-                  <h3 className="text-base font-medium text-mist-50">{feature.title}</h3>
+                <SpotlightCard className="h-full p-6" spotlightColor="rgba(224, 138, 60, 0.16)">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[10px] text-brand-primary/70">0{index + 1}</span>
+                    <h3 className="text-base font-medium text-mist-50">{feature.title}</h3>
+                  </div>
                   <p className="mt-2.5 text-[13px] leading-relaxed text-mist-300">{feature.desc}</p>
                 </SpotlightCard>
               </AnimatedContent>
@@ -166,22 +279,32 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="font-mono text-[11px] tracking-[0.28em] text-brand-violet uppercase">
+              <span className="font-mono text-[11px] tracking-[0.28em] text-brand-primary uppercase">
                 Featured
               </span>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
                 先看看这六个
               </h2>
               <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-mist-300">
-                从四个分类里各挑了几个代表，鼠标可以直接交互。点「查看源码」能看到组件的完整实现。
+                从五个分类里选出六个代表作，鼠标可以直接交互。点「查看源码」可分别查看 TSX 与 CSS。
               </p>
             </div>
-            <PrefetchLink
-              to="/components"
-              className="rounded-full border border-mist-100/15 px-4 py-2 font-mono text-[13px] text-mist-100 transition-colors hover:border-brand-violet/50 hover:text-mist-50"
-            >
-              查看全部组件
-            </PrefetchLink>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={openSearch}
+                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-ink-600/70 px-4 py-2 font-mono text-[13px] text-mist-200 transition-colors hover:border-brand-primary/45 hover:text-mist-50"
+              >
+                <Search size={13} aria-hidden />
+                搜索全部组件
+              </button>
+              <PrefetchLink
+                to="/components"
+                className="rounded-full border border-mist-100/15 px-4 py-2 font-mono text-[13px] text-mist-100 transition-colors hover:border-brand-primary/50 hover:text-mist-50"
+              >
+                查看全部组件
+              </PrefetchLink>
+            </div>
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -190,27 +313,31 @@ export default function HomePage() {
               description="字符从乱码逐位还原成最终文本，可指定字符集与迭代轮数。"
               tags={['motion']}
             >
-              <DecryptedText
-                text="解密完成"
-                speed={70}
-                maxIterations={14}
-                characters="ABCD1234!?"
-                className="text-2xl text-mist-100"
-                parentClassName="text-2xl font-medium"
-                encryptedClassName="text-brand-cyan"
-              />
+              <Suspense fallback={<DemoFallback />}>
+                <DecryptedText
+                  text="解密完成"
+                  speed={70}
+                  maxIterations={14}
+                  characters="ABCD1234!?"
+                  className="text-2xl text-mist-100"
+                  parentClassName="text-2xl font-medium"
+                  encryptedClassName="text-brand-accent"
+                />
+              </Suspense>
             </Showcase>
 
             <Showcase name="Magnet" description="元素被指针磁吸靠近，松手后以弹性过渡归位。">
-              <Magnet padding={90} magnetStrength={2.4}>
-                <div className="rounded-full bg-gradient-to-br from-brand-violet to-brand-cyan px-6 py-5 font-mono text-sm font-semibold text-ink-950">
-                  把指针移过来
-                </div>
-              </Magnet>
+              <Suspense fallback={<DemoFallback />}>
+                <Magnet padding={90} magnetStrength={2.4}>
+                  <div className="rounded-full bg-gradient-to-br from-brand-primary to-brand-accent px-6 py-5 font-mono text-sm font-semibold text-ink-950">
+                    把指针移过来
+                  </div>
+                </Magnet>
+              </Suspense>
             </Showcase>
 
             <Showcase name="SpotlightCard" description="卡片内的聚光跟随指针移动，适合深色卡片墙。">
-              <SpotlightCard className="w-full p-6" spotlightColor="rgba(124, 92, 255, 0.22)">
+              <SpotlightCard className="w-full p-6" spotlightColor="rgba(224, 138, 60, 0.2)">
                 <h4 className="text-base font-medium text-mist-50">聚光卡片</h4>
                 <p className="mt-2 text-[13px] leading-relaxed text-mist-300">
                   指针移动时，一层柔光会跟随照亮卡片内部。
@@ -219,23 +346,29 @@ export default function HomePage() {
             </Showcase>
 
             <Showcase name="Dock" description="macOS 风格 Dock，图标随指针距离放大。">
-              <Dock items={DOCK_ITEMS} panelHeight={58} baseItemSize={44} magnification={64} distance={130} />
+              <Suspense fallback={<DemoFallback />}>
+                <Dock items={DOCK_ITEMS} panelHeight={58} baseItemSize={44} magnification={64} distance={130} />
+              </Suspense>
             </Showcase>
 
             <Showcase name="LogoLoop" description="品牌 logo 无缝跑马灯，支持悬停暂停与缩放。" height={130}>
-              <LogoLoop logos={LOGOS} speed={70} logoHeight={34} gap={46} pauseOnHover scaleOnHover />
+              <Suspense fallback={<DemoFallback />}>
+                <LogoLoop logos={LOGOS} speed={70} logoHeight={34} gap={46} pauseOnHover scaleOnHover />
+              </Suspense>
             </Showcase>
 
             <Showcase name="Counter" description="翻转式数字计数器，每位数字独立滚动。" height={180}>
-              <Counter
-                value={2026}
-                fontSize={72}
-                gap={8}
-                textColor="#f2f0fb"
-                fontWeight={700}
-                bounce={0.25}
-                motionBlur
-              />
+              <Suspense fallback={<DemoFallback />}>
+                <Counter
+                  value={2026}
+                  fontSize={72}
+                  gap={8}
+                  textColor="#f2f0fb"
+                  fontWeight={700}
+                  bounce={0.25}
+                  motionBlur
+                />
+              </Suspense>
             </Showcase>
           </div>
         </div>
@@ -244,39 +377,60 @@ export default function HomePage() {
       {/* 分类入口 */}
       <section className="relative border-t border-ink-800/60 py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <span className="font-mono text-[11px] tracking-[0.28em] text-brand-violet uppercase">
+          <span className="font-mono text-[11px] tracking-[0.28em] text-brand-primary uppercase">
             Browse by Category
           </span>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
             按分类浏览
           </h2>
           <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-mist-300">
-            每个分类都是独立页面，只加载该页所需的组件，不必一次性扛下上百个动画。
+            每个分类独立成页，只加载该页所需的组件；也可以随时用顶部搜索定位全部 241 个组件。
           </p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((category) => (
-              <PrefetchLink
-                key={category.to}
-                to={category.to}
-                className="group relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900/60 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-violet/50"
-              >
-                <div className="pointer-events-none absolute -top-24 -right-16 h-52 w-52 rounded-full bg-brand-violet/10 blur-3xl transition-opacity duration-300 group-hover:bg-brand-violet/20" />
-                <div className="relative">
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="font-mono text-[11px] tracking-[0.2em] text-brand-violet uppercase">
+            {CATEGORIES.map((category) => {
+              const Icon = category.icon
+              return (
+                <PrefetchLink
+                  key={category.to}
+                  to={category.to}
+                  onPointerEnter={() => void prefetchRoute(category.to)}
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink-700/80 bg-ink-900/70 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-mist-100/20 hover:shadow-[0_24px_60px_-34px_rgba(0,0,0,0.9)]"
+                >
+                  <div
+                    className={`pointer-events-none absolute -top-24 -right-16 h-52 w-52 rounded-full blur-3xl transition-colors duration-500 ${category.glowClass}`}
+                  />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute -right-2 -bottom-4 font-mono text-[76px] leading-none font-semibold tracking-tighter text-mist-100/[0.035] select-none"
+                  >
+                    {typeof category.count === 'number' ? String(category.count).padStart(2, '0') : 'CLI'}
+                  </span>
+                  <div className="relative flex flex-1 flex-col">
+                    <div className="flex items-start justify-between gap-4">
+                      <span
+                        className={`grid h-10 w-10 place-items-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 ${category.iconClass}`}
+                      >
+                        <Icon size={18} />
+                      </span>
+                      <span className="rounded-full border border-ink-600/60 bg-ink-950/40 px-2.5 py-1 font-mono text-[11px] text-mist-400">
+                        {typeof category.count === 'number' ? `${category.count} 个组件` : category.count}
+                      </span>
+                    </div>
+                    <span
+                      className={`mt-5 font-mono text-[10px] tracking-[0.2em] uppercase ${category.eyebrowClass}`}
+                    >
                       {category.en}
                     </span>
-                    <span className="font-mono text-[12px] text-mist-500">{category.count ? (typeof category.count === 'number' ? `${category.count} 个` : category.count) : null}</span>
+                    <h3 className="mt-1.5 text-xl font-medium text-mist-50">{category.name}</h3>
+                    <p className="mt-2 flex-1 text-[13px] leading-relaxed text-mist-300">{category.desc}</p>
+                    <span className="mt-5 inline-flex w-fit items-center border-b border-transparent pb-0.5 font-mono text-[12px] text-mist-200 transition-colors group-hover:border-brand-primary/50 group-hover:text-brand-primary-soft">
+                      {category.action}
+                    </span>
                   </div>
-                  <h3 className="mt-3 text-xl font-medium text-mist-50">{category.name}</h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-mist-300">{category.desc}</p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[12px] text-brand-cyan">
-                    进入分类
-                  </span>
-                </div>
-              </PrefetchLink>
-            ))}
+                </PrefetchLink>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -285,19 +439,20 @@ export default function HomePage() {
       <section className="relative border-t border-ink-800/60 py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="font-mono text-[11px] tracking-[0.28em] text-brand-violet uppercase">
+            <span className="font-mono text-[11px] tracking-[0.28em] text-brand-primary uppercase">
               Get Started
             </span>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
               三十秒接入
             </h2>
             <p className="mt-3 text-[14px] leading-relaxed text-mist-300">
-              把 react-bits 注册为 registry，之后一条命令就能把任意组件拉进你的项目。
+              把 react-bits 注册为 registry，之后一条命令就能把任意组件拉进项目。
             </p>
+            <QuickInstall />
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <PrefetchLink
                 to="/install"
-                className="rounded-full bg-brand-violet px-6 py-2.5 font-mono text-sm font-medium text-ink-950 transition-opacity hover:opacity-90"
+                className="rounded-full bg-brand-primary px-6 py-2.5 font-mono text-sm font-medium text-ink-950 transition-opacity hover:opacity-90"
               >
                 完整安装指南
               </PrefetchLink>

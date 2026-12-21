@@ -1,8 +1,14 @@
 import PageHeader from '../components/PageHeader'
 import Showcase from '../components/Showcase'
 import { MICRO, MICRO_COMPONENTS } from '../data/micro'
+import { usePageMeta } from '../lib/usePageMeta'
 
 export default function MicroPage() {
+  usePageMeta(
+    '微交互',
+    '51 个面向 AI 界面与高频操作的微交互控件：状态球、代理授权、提示词输入、审阅差异与各种各样的弹性反馈。',
+  )
+
   return (
     <>
       <PageHeader
@@ -12,7 +18,7 @@ export default function MicroPage() {
         count={MICRO.length}
       />
 
-      <div className="mx-auto py-14 md:py-20 grid max-w-7xl gap-5 px-5 md:grid-cols-2 md:px-8 xl:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl gap-5 px-5 py-14 md:grid-cols-2 md:px-8 md:py-20 xl:grid-cols-3">
         {MICRO.map((item) => (
           <Showcase
             key={item.name}

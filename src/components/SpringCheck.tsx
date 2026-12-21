@@ -55,7 +55,7 @@ const readings = (t: number, doneOpacity: number, strikeLag: number) => {
 };
 
 const SpringCheck: React.FC<SpringCheckProps> = ({
-  label = 'Ship the build',
+  label = '完成构建',
   checked,
   defaultChecked = false,
   onChange,

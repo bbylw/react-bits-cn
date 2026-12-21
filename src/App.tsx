@@ -1,5 +1,7 @@
 import { Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import BackToTop from './site/components/BackToTop'
+import SearchPalette from './site/components/SearchPalette'
 import SiteFooter from './site/components/SiteFooter'
 import SiteNav from './site/components/SiteNav'
 import HomePage from './site/pages/HomePage'
@@ -12,13 +14,14 @@ import {
   TextPage,
   warmRoutesOnIdle,
 } from './site/lib/routes'
+import { usePageMeta } from './site/lib/usePageMeta'
 import { useRouteTransition } from './site/lib/useRouteTransition'
 
 function RouteFallback() {
   return (
     <div className="grid min-h-[70vh] place-items-center">
       <div className="flex items-center gap-2.5 font-mono text-[12px] text-mist-500">
-        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink-600 border-t-brand-violet" />
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink-600 border-t-brand-primary" />
         正在加载页面…
       </div>
     </div>
@@ -26,17 +29,18 @@ function RouteFallback() {
 }
 
 function NotFound() {
+  usePageMeta('页面不存在', '这个地址下没有内容，回到 React Bits 首页浏览组件。')
   return (
     <div className="mx-auto grid min-h-[70vh] max-w-md place-items-center px-5 text-center">
       <div>
-        <p className="font-mono text-[11px] tracking-[0.28em] text-brand-violet uppercase">404</p>
-        <h1 className="mt-3 text-2xl font-semibold text-mist-50">页面不存在</h1>
+        <p className="font-mono text-[64px] leading-none font-semibold tracking-tight text-brand-primary/25">404</p>
+        <h1 className="mt-4 text-2xl font-semibold text-mist-50">页面不存在</h1>
         <p className="mt-3 text-[14px] leading-relaxed text-mist-300">
           这个地址下没有内容，回到首页看看其它组件吧。
         </p>
         <Link
           to="/"
-          className="mt-6 inline-block rounded-full bg-brand-violet px-5 py-2.5 font-mono text-sm font-medium text-ink-950 transition-opacity hover:opacity-90"
+          className="mt-6 inline-block rounded-full bg-brand-primary px-5 py-2.5 font-mono text-sm font-medium text-ink-950 transition-opacity hover:opacity-90"
         >
           返回首页
         </Link>
@@ -75,15 +79,23 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="relative min-h-screen bg-ink-950">
+      <div className="site-shell relative min-h-screen">
+        <a
+          href="#main-content"
+          className="sr-only z-[200] rounded-lg bg-brand-primary px-4 py-2 font-mono text-[13px] font-medium text-ink-950 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          跳到主要内容
+        </a>
         <SiteNav />
+        <SearchPalette />
         {/* 预留最小高度，避免从长页切到短页时页脚往上跳 */}
-        <main className="min-h-[70vh]">
+        <main id="main-content" className="min-h-[70vh] overflow-x-clip">
           <Suspense fallback={<RouteFallback />}>
             <RoutedContent />
           </Suspense>
         </main>
         <SiteFooter />
+        <BackToTop />
       </div>
     </BrowserRouter>
   )

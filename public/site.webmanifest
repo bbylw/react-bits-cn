@@ -1,0 +1,18 @@
+{
+  "name": "React Bits · 动画 React 组件库",
+  "short_name": "React Bits",
+  "description": "241 个可复制、可定制的动画 React 组件。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0c0a",
+  "theme_color": "#0d0c0a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

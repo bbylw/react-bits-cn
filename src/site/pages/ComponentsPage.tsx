@@ -50,6 +50,7 @@ import Stepper, { Step } from '@/components/Stepper'
 import TiltedCard from '@/components/TiltedCard'
 import PageHeader from '../components/PageHeader'
 import Showcase from '../components/Showcase'
+import { usePageMeta } from '../lib/usePageMeta'
 
 const img = (seed: string, w = 600, h = 400) => `https://picsum.photos/seed/${seed}/${w}/${h}`
 
@@ -167,6 +168,8 @@ const logo = (text: string, color: string) => {
 }
 
 export default function UiComponents() {
+  usePageMeta('UI 组件', '导航、画廊、卡片、表单……这些是可直接嵌入产品的成品模块，同样保持零框架锁定、源码可读可改。')
+
   return (
     <>
       <PageHeader

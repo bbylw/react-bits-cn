@@ -26,6 +26,24 @@ function jumpTo(top: number) {
   window.scrollTo({ top, left: 0, behavior: 'instant' as ScrollBehavior })
 }
 
+function scrollToHash(hash: string) {
+  const id = decodeURIComponent(hash.replace(/^#/, ''))
+  if (!id) return
+  const target = document.getElementById(id)
+  if (!target) return
+  target.scrollIntoView({
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    block: 'start',
+  })
+  // history.pushState does not refresh the CSS :target pseudo-class in every
+  // browser, so apply a short-lived highlight class explicitly.
+  target.classList.remove('is-target')
+  // Force a reflow so repeated jumps to the same card replay the glow.
+  void target.offsetWidth
+  target.classList.add('is-target')
+  window.setTimeout(() => target.classList.remove('is-target'), 2600)
+}
+
 /**
  * 让路由切换等一等：
  * 1. 旧页面先播完退场动画（同时后台取回新页面 chunk）；
@@ -44,11 +62,21 @@ export function useRouteTransition(location: Location) {
 
   /** 换页后要滚到的位置；null 表示这次不需要动 */
   const pendingScroll = useRef<number | null>(null)
+  /** 目标页上的锚点，等新页面挂载后再定位 */
+  const pendingHash = useRef<string | null>(null)
   const mounted = useRef(false)
 
   // 交给浏览器托管会在 SPA 里产生不可预期的跳变，自己管更可控
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  }, [])
+
+  // 直接打开带锚点的分享链接时，等首屏组件挂载后再定位一次
+  useEffect(() => {
+    if (!location.hash) return
+    const timer = window.setTimeout(() => scrollToHash(location.hash), 120)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -58,6 +86,10 @@ export function useRouteTransition(location: Location) {
     // 同页面内的 hash / query 变化不做过场，直接换
     if (location.pathname === current.pathname) {
       setRendered(location)
+      if (location.hash) {
+        const timer = window.setTimeout(() => scrollToHash(location.hash), 30)
+        return () => window.clearTimeout(timer)
+      }
       return
     }
 
@@ -83,7 +115,9 @@ export function useRouteTransition(location: Location) {
         // 下一次宏任务再换，确保退场动画已经跑满一帧
         swapTimer = window.setTimeout(() => {
           if (cancelled) return
-          pendingScroll.current = navTypeRef.current === 'POP' ? (scrollMemory.get(location.key) ?? 0) : 0
+          pendingHash.current = location.hash || null
+          pendingScroll.current =
+            location.hash || navTypeRef.current !== 'POP' ? 0 : (scrollMemory.get(location.key) ?? 0)
           setRendered(location)
           setLeaving(false)
         }, 0)
@@ -91,6 +125,7 @@ export function useRouteTransition(location: Location) {
       () => {
         // chunk 取回失败也要切过去，交给 Suspense / ErrorBoundary 兜底
         if (cancelled) return
+        pendingHash.current = location.hash || null
         pendingScroll.current = 0
         setRendered(location)
         setLeaving(false)
@@ -110,8 +145,17 @@ export function useRouteTransition(location: Location) {
       return
     }
     const top = pendingScroll.current
+    const hash = pendingHash.current
     pendingScroll.current = null
-    if (top !== null) jumpTo(top)
+    pendingHash.current = null
+    if (hash) {
+      // Wait two frames so the lazy page and its anchor cards are in the DOM.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => scrollToHash(hash))
+      })
+    } else if (top !== null) {
+      jumpTo(top)
+    }
   }, [rendered.key])
 
   return { location: rendered, leaving }

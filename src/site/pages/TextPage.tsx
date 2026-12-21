@@ -34,8 +34,11 @@ import VariableProximity from '@/components/VariableProximity'
 import WarpText from '@/components/WarpText'
 import PageHeader from '../components/PageHeader'
 import Showcase from '../components/Showcase'
+import { usePageMeta } from '../lib/usePageMeta'
 
 export default function TextAnimations() {
+  usePageMeta('文本动画', '从逐字入场到字符解扰、ASCII 立体渲染，文字不再只是静态排版。每个组件都支持自定义时长、缓动与触发时机。')
+
   const proximityRef = useRef<HTMLDivElement>(null)
 
   return (

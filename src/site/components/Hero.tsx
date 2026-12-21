@@ -15,8 +15,9 @@ const STATS = [
 export default function Hero() {
   return (
     <section id="top" className="relative min-h-[100svh] overflow-hidden">
+      <h1 className="sr-only">React Bits · 让界面动起来的 React 动画组件库</h1>
       {/* 背景着色器：仅此一处全屏 WebGL，避免与下方展区抢占上下文 */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0" aria-hidden="true">
         <Aurora colorStops={['#e08a3c', '#c2603f', '#d9b04e']} amplitude={1.1} blend={0.6} speed={0.4} />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-ink-950/55 via-ink-950/75 to-ink-950" />
@@ -65,7 +66,7 @@ export default function Hero() {
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <PrefetchLink to="/text">
-            <StarBorder as="button" className="px-1 py-1" color="#7c5cff" duration={5}>
+            <StarBorder as="span" className="inline-block px-1 py-1" color="#e89a54" duration={5}>
               <span className="px-5 font-mono text-sm font-medium">浏览组件</span>
             </StarBorder>
           </PrefetchLink>

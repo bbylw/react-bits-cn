@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Check, Copy } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { escapeHtml, highlightTsx } from '../lib/highlight'
+import { escapeHtml, highlightCss, highlightTsx } from '../lib/highlight'
 
 function highlightBash(source: string): string {
   return escapeHtml(source)
@@ -18,21 +19,49 @@ function highlightBash(source: string): string {
     .join('\n')
 }
 
-type CodeBlockProps = {
-  code: string
-  lang?: 'tsx' | 'bash'
-  maxHeight?: number
-  className?: string
+const LANG_LABEL: Record<string, string> = {
+  tsx: 'tsx',
+  bash: 'terminal',
+  css: 'css',
 }
 
-export default function CodeBlock({ code, lang = 'tsx', maxHeight = 420, className }: CodeBlockProps) {
+type CodeTab = {
+  id: string
+  label: string
+}
+
+type CodeBlockProps = {
+  code: string
+  lang?: 'tsx' | 'bash' | 'css'
+  maxHeight?: number
+  className?: string
+  /** Optional file tabs shown on the left side of the header. */
+  tabs?: CodeTab[]
+  activeTab?: string
+  onTabChange?: (id: string) => void
+}
+
+export default function CodeBlock({
+  code,
+  lang = 'tsx',
+  maxHeight = 420,
+  className,
+  tabs,
+  activeTab,
+  onTabChange,
+}: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
 
   const trimmed = code.trim()
-  const html = lang === 'bash' ? highlightBash(trimmed) : highlightTsx(trimmed)
+  const html =
+    lang === 'bash' ? highlightBash(trimmed) : lang === 'css' ? highlightCss(trimmed) : highlightTsx(trimmed)
   const lineCount = trimmed.split('\n').length
   // 单行 shell 命令不需要行号槽
   const showGutter = lineCount > 1
+
+  useEffect(() => {
+    setCopied(false)
+  }, [code, lang])
 
   const copy = async () => {
     try {
@@ -46,17 +75,49 @@ export default function CodeBlock({ code, lang = 'tsx', maxHeight = 420, classNa
 
   return (
     <div className={cn('relative overflow-hidden rounded-xl bg-ink-950/80 ring-1 ring-ink-700', className)}>
-      <div className="flex items-center justify-between border-b border-ink-700/70 px-3 py-2">
-        <span className="font-mono text-[11px] tracking-widest text-mist-500 uppercase">
-          {lang === 'bash' ? 'terminal' : 'tsx'}
-        </span>
-        <button
-          type="button"
-          onClick={copy}
-          className="cursor-pointer rounded-md px-2 py-1 font-mono text-[11px] text-mist-300 transition-colors hover:bg-ink-700/60 hover:text-mist-50"
-        >
-          {copied ? '已复制' : '复制'}
-        </button>
+      <div className="flex items-center justify-between gap-3 border-b border-ink-700/70 px-3 py-2">
+        {tabs?.length ? (
+          <div role="tablist" aria-label="源码文件" className="flex items-center gap-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => onTabChange?.(tab.id)}
+                className={cn(
+                  'cursor-pointer rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors',
+                  activeTab === tab.id
+                    ? 'bg-brand-primary/18 text-brand-primary-soft'
+                    : 'text-mist-500 hover:bg-ink-800 hover:text-mist-200',
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="font-mono text-[11px] tracking-widest text-mist-500 uppercase">
+            {LANG_LABEL[lang] ?? lang}
+          </span>
+        )}
+        <div className="flex items-center gap-2">
+          <span className="hidden font-mono text-[10px] text-mist-600 sm:inline">{lineCount} 行</span>
+          <button
+            type="button"
+            onClick={copy}
+            className={cn(
+              'flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] transition-colors',
+              copied
+                ? 'bg-brand-accent/15 text-brand-accent-soft'
+                : 'text-mist-300 hover:bg-ink-700/60 hover:text-mist-50',
+            )}
+            aria-label={copied ? '已复制代码' : '复制代码'}
+          >
+            {copied ? <Check size={12} aria-hidden /> : <Copy size={12} aria-hidden />}
+            {copied ? '已复制' : '复制'}
+          </button>
+        </div>
       </div>
 
       <div className="overflow-auto" style={{ maxHeight }}>

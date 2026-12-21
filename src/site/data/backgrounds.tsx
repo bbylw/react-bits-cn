@@ -98,7 +98,7 @@ export const BACKGROUNDS: BackgroundEntry[] = [
     name: '极光',
     desc: '三段色标交织流动的极光带，振幅与混合系数可调，是最常用的整屏底噪。',
     tags: ['ogl'],
-    props: { colorStops: ['#3A29FF', '#FF94B4', '#FF3232'], amplitude: 1.1, blend: 0.6, speed: 0.4 },
+    props: { colorStops: ['#e08a3c', '#c2603f', '#d9b04e'], amplitude: 1.1, blend: 0.6, speed: 0.4 },
   },
   {
     id: 'Plasma',

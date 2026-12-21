@@ -1,5 +1,5 @@
 /**
- * 极简 TSX 语法高亮器。
+ * 极简 TSX / CSS 语法高亮器。
  * 不引入 prism / shiki，避免为了展示代码而拖慢首屏。
  * 先按"注释 / 字符串 / 模板串"切分，再对代码段做关键字与 JSX 标记着色。
  */
@@ -51,5 +51,33 @@ export function highlightTsx(source: string): string {
   }
 
   out += colorizeCode(escapeHtml(source.slice(lastIndex)))
+  return out
+}
+
+function colorizeCss(chunk: string): string {
+  return chunk
+    .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tok-comment">$1</span>')
+    .replace(/(@[\w-]+)/g, '<span class="tok-keyword">$1</span>')
+    .replace(/(--[\w-]+)/g, '<span class="tok-type">$1</span>')
+    .replace(/([.#][A-Za-z_][\w-]*)/g, '<span class="tok-tag">$1</span>')
+    .replace(/\b(-?\d+(?:\.\d+)?(?:px|rem|em|%|s|ms|vh|vw|dvh|deg|fr|ch)?)\b/g, '<span class="tok-number">$1</span>')
+}
+
+/** CSS 高亮：注释、at-rule、选择器、变量与数值使用同一套暖色 token。 */
+export function highlightCss(source: string): string {
+  const pattern = /(\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*')/g
+  let lastIndex = 0
+  let out = ''
+  let match: RegExpExecArray | null
+
+  while ((match = pattern.exec(source)) !== null) {
+    out += colorizeCss(escapeHtml(source.slice(lastIndex, match.index)))
+    const token = match[0]
+    const isComment = token.startsWith('/*')
+    out += `<span class="${isComment ? 'tok-comment' : 'tok-string'}">${escapeHtml(token)}</span>`
+    lastIndex = match.index + token.length
+  }
+
+  out += colorizeCss(escapeHtml(source.slice(lastIndex)))
   return out
 }
